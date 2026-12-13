@@ -1,0 +1,54 @@
+<!--meta {"title": "Data structures and algorithms", "summary": "Before coding, say the brute force, its complexity, the bottleneck, and the improvement. Then code. Then test with an empty input, one element and a duplicate-heavy…", "level": "All roles", "kw": "complexity big o hash heap tree graph sorting binary search two pointers"}-->
+<div class="tblw"><table>
+<tr><th>Structure</th><th>Access</th><th>Search</th><th>Insert</th><th>Delete</th><th>Use it for</th></tr>
+<tr><td>Array</td><td>O(1)</td><td>O(n)</td><td>O(n)</td><td>O(n)</td><td>Dense data, cache friendly</td></tr>
+<tr><td>Hash map</td><td>n/a</td><td>O(1) avg</td><td>O(1) avg</td><td>O(1) avg</td><td>Counting, lookups, dedupe</td></tr>
+<tr><td>Balanced BST (map)</td><td>n/a</td><td>O(log n)</td><td>O(log n)</td><td>O(log n)</td><td>Sorted order, order books</td></tr>
+<tr><td>Binary heap</td><td>min O(1)</td><td>O(n)</td><td>O(log n)</td><td>O(log n)</td><td>Top k, schedulers, medians</td></tr>
+<tr><td>Deque</td><td>O(1) ends</td><td>O(n)</td><td>O(1) ends</td><td>O(1) ends</td><td>Sliding windows, BFS</td></tr>
+<tr><td>Union-find</td><td>n/a</td><td>~O(1)</td><td>~O(1)</td><td>n/a</td><td>Connectivity, clustering</td></tr>
+</table></div>
+<h3>Patterns that cover most interview problems</h3>
+<div class="grid g3">
+<div class="card"><b>Two pointers and sliding window</b><p class="muted" style="margin:.3em 0 0">Sorted arrays, subarray sums, longest substring with a constraint.</p></div>
+<div class="card"><b>Binary search on the answer</b><p class="muted" style="margin:.3em 0 0">When feasibility is monotonic. Minimise the maximum, capacity problems.</p></div>
+<div class="card"><b>Heap and top-k</b><p class="muted" style="margin:.3em 0 0">Streaming medians (two heaps), k largest, merging sorted streams.</p></div>
+<div class="card"><b>Graph traversal</b><p class="muted" style="margin:.3em 0 0">BFS for shortest unweighted paths, DFS for components and cycles, Dijkstra for weights.</p></div>
+<div class="card"><b>Dynamic programming</b><p class="muted" style="margin:.3em 0 0">Overlapping subproblems with optimal substructure. Define state, transition, base case.</p></div>
+<div class="card"><b>Bit tricks and math</b><p class="muted" style="margin:.3em 0 0"><code>x&amp;(x-1)</code> clears the lowest set bit. XOR finds the odd one out.</p></div>
+</div>
+<pre data-lang="python" data-run>import heapq
+from collections import deque
+
+# 1) Streaming median with two heaps: O(log n) per insert, O(1) query
+class RunningMedian:
+    def __init__(self):
+        self.lo, self.hi = [], []          # max-heap (negated), min-heap
+    def add(self, x):
+        heapq.heappush(self.lo, -x)
+        heapq.heappush(self.hi, -heapq.heappop(self.lo))
+        if len(self.hi) &gt; len(self.lo):
+            heapq.heappush(self.lo, -heapq.heappop(self.hi))
+    def median(self):
+        if len(self.lo) &gt; len(self.hi): return -self.lo[0]
+        return (-self.lo[0] + self.hi[0]) / 2
+
+# 2) Sliding window maximum with a monotonic deque: O(n)
+def window_max(a, k):
+    dq, out = deque(), []
+    for i, v in enumerate(a):
+        while dq and a[dq[-1]] &lt;= v: dq.pop()
+        dq.append(i)
+        if dq[0] &lt;= i - k: dq.popleft()
+        if i &gt;= k - 1: out.append(a[dq[0]])
+    return out
+
+# 3) Binary search on the answer: smallest speed to finish piles in h hours
+def min_speed(piles, h):
+    lo, hi = 1, max(piles)
+    while lo &lt; hi:
+        mid = (lo + hi) // 2
+        if sum(-(-p // mid) for p in piles) &lt;= h: hi = mid
+        else: lo = mid + 1
+    return lo</pre>
+<div class="note"><b>Habit</b><p>Before coding, say the brute force, its complexity, the bottleneck, and the improvement. Then code. Then test with an empty input, one element and a duplicate-heavy case. Interviewers grade the process as much as the answer.</p></div>

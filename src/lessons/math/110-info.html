@@ -1,0 +1,10 @@
+<!--meta {"title": "Information theory, Bayes and the Kelly link", "summary": "A coin you believe lands heads with probability 0.6, paid at even odds (\\(b=1\\)): \\(f^*=0.6-0.4=0.2\\). Betting 20% each round maximises long run growth. Practitioners…", "level": "Advanced", "kw": "entropy kl divergence kelly bayesian beta binomial conjugate"}-->
+<ul>
+<li><b>Entropy</b> \(H(p)=-\sum p_i\log p_i\), measures uncertainty. A fair coin has 1 bit.</li>
+<li><b>KL divergence</b> \(D(p\|q)=\sum p_i\log(p_i/q_i)\ge0\). Cross entropy loss in ML is entropy plus KL.</li>
+<li><b>Bayesian updating</b>: with a Beta(\(\alpha,\beta\)) prior on a win probability and \(k\) wins in \(n\) trials, the posterior is Beta(\(\alpha+k,\beta+n-k\)). The prior acts like pseudo observations.</li>
+<li><b>Kelly criterion</b>: bet the fraction that maximises expected log wealth. For a bet paying \(b\) to 1 with win probability \(p\): \(f^*=p-\dfrac{1-p}{b}\). For small gaussian edges, \(f^*\approx\mu/\sigma^2\). Betting more than \(2f^*\) gives negative growth.</li>
+<li>Kelly growth rate equals the information advantage: if your belief is \(p\) and the market's is \(q\), the log growth is \(D(p\|q)\) in the simplest setting.</li>
+</ul>
+<div class="note ex"><b>Worked example</b><p>A coin you believe lands heads with probability 0.6, paid at even odds (\(b=1\)): \(f^*=0.6-0.4=0.2\). Betting 20% each round maximises long run growth. Practitioners use half Kelly because the edge estimate is itself uncertain.</p></div>
+<p><a class="btn sm" href="#/sims/kelly">Open the Kelly lab</a></p>

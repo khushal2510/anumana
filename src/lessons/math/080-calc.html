@@ -1,0 +1,11 @@
+<!--meta {"title": "Calculus and optimisation", "summary": "Minimise \\(w^\\top\\Sigma w\\) subject to \\(\\mathbf1^\\top w=1\\). Lagrangian gives \\(2\\Sigma w=\\lambda\\mathbf 1\\), so…", "level": "Core", "kw": "gradient hessian lagrange convex newton minimum variance"}-->
+<ul>
+<li><b>Gradient</b> \(\nabla f\) points uphill. <b>Hessian</b> \(H\) holds second derivatives. At a stationary point, positive definite \(H\) means a local minimum.</li>
+<li><b>Convexity</b>: if \(H\succeq0\) everywhere any local minimum is global. Ridge and OLS are convex. Neural nets are not.</li>
+<li><b>Gradient descent</b>: \(x\leftarrow x-\eta\nabla f(x)\). Too large a step diverges. For a quadratic, the stable range is \(\eta<2/\lambda_{\max}\).</li>
+<li><b>Newton</b>: \(x\leftarrow x-H^{-1}\nabla f\), quadratic convergence near the optimum.</li>
+<li><b>Lagrange multipliers</b>: to optimise \(f\) subject to \(g=0\), solve \(\nabla f=\lambda\nabla g\).</li>
+<li><b>Taylor series</b>: \(e^x\approx1+x+x^2/2\), \(\ln(1+x)\approx x-x^2/2\), \((1+x)^n\approx1+nx\). Essential for fast mental estimates.</li>
+</ul>
+<div class="note ex"><b>Worked example: minimum variance portfolio</b><p>Minimise \(w^\top\Sigma w\) subject to \(\mathbf1^\top w=1\). Lagrangian gives \(2\Sigma w=\lambda\mathbf 1\), so \(w^*=\dfrac{\Sigma^{-1}\mathbf1}{\mathbf1^\top\Sigma^{-1}\mathbf1}\). Two assets with variances \(\sigma_1^2,\sigma_2^2\) and zero correlation give weights proportional to \(1/\sigma_i^2\).</p></div>
+<p><a class="btn sm" href="#/sims/gd">Open the 3D gradient descent lab</a> <a class="btn sm" href="#/sims/frontier">Efficient frontier lab</a></p>

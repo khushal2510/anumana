@@ -1,0 +1,52 @@
+<!--meta {"title":"Pattern: sliding window","summary":"Maintain a moving window over a contiguous range, adding on the right and removing on the left, to find best subarrays in O(n).","level":"Pattern","kw":"sliding window subarray substring longest shortest at most k distinct minimum window maximum"}-->
+<h2>Recognise it</h2>
+<p>The question is about a <b>contiguous</b> subarray or substring: the longest with at most \(k\) distinct characters, the shortest with sum at least \(S\), the best sum of exactly \(k\) elements. The brute force examines all \(O(n^2)\) ranges; a window reuses the work from the previous range.</p>
+<h2>Fixed-size window</h2>
+<p>Slide a window of length \(k\): add the entering element, subtract the leaving one. No inner loop needed.</p>
+<h2>Variable-size window</h2>
+<p>Grow the right end until the window is <em>valid</em> (or <em>invalid</em>), then shrink the left end to restore the property. Each pointer only moves forward, so the total work is \(O(n)\) even though a loop sits inside a loop. Watch the window grow and shrink as the sum of positive numbers crosses the target.</p>
+<step data-v="window">Switch between the modes. In "shortest with sum ≥ S" the left pointer moves only while the window is still valid, recording the best length each time.</step>
+<h2>Template: longest valid window</h2>
+<pre data-lang="python" data-run>
+def longest_no_repeat(s):
+    last = {}              # char -> last index seen
+    l = best = 0
+    for r, ch in enumerate(s):
+        if ch in last and last[ch] >= l:
+            l = last[ch] + 1       # jump the left edge past the duplicate
+        last[ch] = r
+        best = max(best, r - l + 1)
+    return best
+print(longest_no_repeat("abcabcbb"), longest_no_repeat("pwwkew"))   # 3 3
+</pre>
+<h2>Template: shortest window meeting a condition</h2>
+<pre data-lang="python" data-run>
+def min_len_sum_at_least(a, S):
+    l = tot = 0; best = float("inf")
+    for r, x in enumerate(a):
+        tot += x
+        while tot >= S:                 # valid: try to shrink
+            best = min(best, r - l + 1)
+            tot -= a[l]; l += 1
+    return 0 if best == float("inf") else best
+print(min_len_sum_at_least([2, 3, 1, 2, 4, 3], 7))   # 2
+</pre>
+<h2>Counting condition: at most k distinct</h2>
+<pre data-lang="python" data-run>
+from collections import defaultdict
+def longest_k_distinct(s, k):
+    cnt = defaultdict(int); l = best = 0
+    for r, ch in enumerate(s):
+        cnt[ch] += 1
+        while len(cnt) > k:
+            cnt[s[l]] -= 1
+            if cnt[s[l]] == 0: del cnt[s[l]]
+            l += 1
+        best = max(best, r - l + 1)
+    return best
+print(longest_k_distinct("eceba", 2))   # 3
+</pre>
+<h2>When a window does not work</h2>
+<div class="note pit"><ul><li><b>Negative numbers.</b> "Sum at least S" windows rely on sums growing as you extend; with negatives, shrinking can make the sum <em>larger</em>. Use <a href="#/ps/prefix-sums">prefix sums with a hash map</a> or a deque instead.</li><li><b>Exactly k</b> is awkward; compute <em>at most k</em> minus <em>at most k−1</em>.</li><li>Window maximum needs a monotonic deque (see <a href="#/ps/stacks">stacks</a>).</li></ul></div>
+<h2>Practise</h2>
+<p><a href="#/lab/max-sum-subarray-k">Max sum of k elements</a> · <a href="#/lab/longest-substring-no-repeat">Longest substring without repeats</a> · <a href="#/lab/longest-repeating-replacement">Longest repeating character replacement</a> · <a href="#/lab/min-window-substring">Minimum window substring</a> · <a href="#/lab/sliding-window-max">Sliding window maximum</a></p>

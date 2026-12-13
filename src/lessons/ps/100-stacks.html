@@ -1,0 +1,49 @@
+<!--meta {"title":"Pattern: stacks and monotonic stacks","summary":"Last in, first out for matching and nesting, and the monotonic stack for next-greater-element problems in O(n).","level":"Pattern","kw":"stack monotonic parentheses next greater temperatures histogram rectangle rpn deque sliding window maximum"}-->
+<h2>Recognise it</h2>
+<p>Use a stack when the most recent unresolved item is the one you must deal with first: matching brackets, undo, evaluating expressions, nested structures, depth-first search done iteratively. Use a <b>monotonic stack</b> for "for each element, find the next greater/smaller element to its right (or left)", and for areas in histograms.</p>
+<h2>Matching brackets</h2>
+<pre data-lang="python" data-run>
+def valid(s):
+    pairs = {")": "(", "]": "[", "}": "{"}; st = []
+    for ch in s:
+        if ch in pairs:
+            if not st or st.pop() != pairs[ch]: return False
+        else:
+            st.append(ch)
+    return not st                      # leftovers mean unmatched openers
+print(valid("{[()]}"), valid("([)]"), valid("(("))
+</pre>
+<h2>The monotonic stack</h2>
+<p>Keep a stack whose values are in sorted order. When a new element arrives, pop everything it beats: those popped elements have just found their "next greater". Each element is pushed once and popped once, so the whole scan is \(O(n)\) despite the inner <code>while</code>. Step through the temperatures problem and watch who gets resolved when.</p>
+<step data-v="mono">Try a strictly decreasing list: nothing is ever popped until the end, and nobody has a warmer day. Try increasing: each day is resolved immediately by the next.</step>
+<pre data-lang="python" data-run>
+def daily_temperatures(t):
+    ans = [0] * len(t); st = []            # indices with decreasing temperatures
+    for i, x in enumerate(t):
+        while st and t[st[-1]] < x:
+            j = st.pop(); ans[j] = i - j
+        st.append(i)
+    return ans
+print(daily_temperatures([73, 74, 75, 71, 69, 72, 76, 73]))
+</pre>
+<h2>Largest rectangle in a histogram</h2>
+<p>For each bar, the widest rectangle using it as the shortest extends left and right until a shorter bar. A monotonic increasing stack finds both boundaries in one pass: when a bar is popped, the new top is its left boundary and the current index its right boundary.</p>
+<pre data-lang="python" data-run>
+def largest_rectangle(h):
+    st, best = [], 0                      # st: indices with increasing heights
+    for i, x in enumerate(h + [0]):       # sentinel 0 flushes the stack
+        while st and h[st[-1]] >= x:
+            height = h[st.pop()]
+            left = st[-1] if st else -1
+            best = max(best, height * (i - left - 1))
+        st.append(i)
+    return best
+print(largest_rectangle([2, 1, 5, 6, 2, 3]))   # 10
+</pre>
+<h2>Evaluating expressions</h2>
+<p>Reverse Polish notation needs one stack: push numbers, and on an operator pop two, apply, push the result. For infix with precedence, use two stacks or the shunting-yard algorithm.</p>
+<h2>Monotonic deque: sliding window maximum</h2>
+<p>Keep indices of a decreasing sequence in a deque. The front is always the window maximum; pop from the back while the new element is bigger, pop from the front when the index leaves the window. \(O(n)\) total.</p>
+<div class="note pit"><b>Pitfalls</b><ul><li>Decide whether the stack holds <em>values</em> or <em>indices</em>. Distance and width problems need indices.</li><li>Strict versus non-strict comparison changes how equal values behave. Test with duplicates.</li><li>Flush the stack at the end (sentinel value) or handle leftovers explicitly.</li></ul></div>
+<h2>Practise</h2>
+<p><a href="#/lab/valid-parentheses">Valid parentheses</a> · <a href="#/lab/eval-rpn">Evaluate RPN</a> · <a href="#/lab/daily-temperatures">Daily temperatures</a> · <a href="#/lab/largest-rectangle">Largest rectangle</a> · <a href="#/lab/min-stack">Min stack</a> · <a href="#/lab/sliding-window-max">Sliding window maximum</a></p>

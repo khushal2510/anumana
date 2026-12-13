@@ -1,0 +1,9 @@
+<!--meta {"title": "Optimisation for deep learning", "summary": "3D gradient descent lab", "level": "MLR core", "kw": "sgd momentum adam learning rate schedule batch normalisation weight decay adamw"}-->
+<ul>
+<li><b>SGD</b>: use a minibatch gradient. Noisy but cheap, and the noise can help escape sharp minima.</li>
+<li><b>Momentum</b>: \(v\leftarrow\beta v+g,\ \theta\leftarrow\theta-\eta v\). Smooths oscillations in narrow valleys.</li>
+<li><b>Adam</b>: \(m\leftarrow\beta_1m+(1-\beta_1)g\), \(v\leftarrow\beta_2v+(1-\beta_2)g^2\), bias-corrected \(\hat m=m/(1-\beta_1^t)\), \(\hat v=v/(1-\beta_2^t)\), update \(\theta\leftarrow\theta-\eta\,\hat m/(\sqrt{\hat v}+\epsilon)\). Per parameter adaptive steps. AdamW decouples weight decay.</li>
+<li><b>Learning rate</b> matters most. Use warm up then decay (cosine) for large models.</li>
+<li><b>Conditioning</b>: ill conditioned loss surfaces (large ratio of Hessian eigenvalues) slow first order methods. See the 3D lab, where an elongated valley makes plain gradient descent zigzag.</li>
+</ul>
+<p><a class="btn sm" href="#/sims/gd">3D gradient descent lab</a></p>

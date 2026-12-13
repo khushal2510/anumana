@@ -1,0 +1,25 @@
+<!--meta {"title": "Python and numpy for research", "summary": "Computing a z-score with the mean and standard deviation of the whole sample uses future information. Use an expanding or rolling window, and fit any scaler on training…", "level": "All roles", "kw": "numpy pandas vectorisation broadcasting rolling groupby"}-->
+<ul>
+<li><b>Vectorise</b>: replace Python loops with array operations. A numpy operation runs in compiled code and is often 50 to 200 times faster.</li>
+<li><b>Broadcasting</b>: shapes align from the right. \((n,1)\) with \((1,m)\) gives \((n,m)\). Mistakes here cause silent wrong answers, so check shapes.</li>
+<li><b>pandas</b>: use a DatetimeIndex, <code>resample</code>, <code>rolling</code>, <code>groupby</code>, <code>merge_asof</code> for as-of joins of trades and quotes.</li>
+<li><b>Look-ahead bias</b>: a signal computed at time \(t\) may only trade at \(t+1\). Use <code>.shift(1)</code> before multiplying by returns.</li>
+<li><b>Reproducibility</b>: seed generators with <code>np.random.default_rng(seed)</code>, pin package versions, keep notebooks thin and logic in tested modules.</li>
+</ul>
+<pre data-lang="python" data-run>import numpy as np, pandas as pd
+rng = np.random.default_rng(0)
+idx = pd.bdate_range("2020-01-01", periods=1500)
+px = pd.Series(100 * np.exp(np.cumsum(rng.normal(0.0003, 0.01, len(idx)))), idx)
+ret = px.pct_change()
+
+# momentum signal: sign of trailing 20d return, traded the NEXT day
+sig = np.sign(px.pct_change(20)).shift(1)
+strat = (sig * ret).dropna()
+sharpe = strat.mean() / strat.std() * np.sqrt(252)
+print(f"Sharpe {sharpe:.2f}  hit rate {(strat &gt; 0).mean():.1%}")
+
+# loop vs vectorised
+x = rng.normal(size=1_000_000)
+slow = sum(v * v for v in x)       # pure Python, slow
+fast = np.dot(x, x)                # compiled, fast</pre>
+<div class="note pit"><b>Classic bug</b><p>Computing a z-score with the mean and standard deviation of the whole sample uses future information. Use an expanding or rolling window, and fit any scaler on training data only.</p></div>

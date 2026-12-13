@@ -1,0 +1,31 @@
+<!--meta {"title": "Expectation, variance and the standard tricks", "summary": "Many hard looking questions collapse with one of five tools. Learn to spot which.", "level": "Foundation", "kw": "linearity indicator tower coupon collector variance covariance"}-->
+<p>Many hard looking questions collapse with one of five tools. Learn to spot which.</p>
+<div class="tblw"><table>
+<tr><th>Tool</th><th>Statement</th><th>Typical use</th></tr>
+<tr><td>Linearity of expectation</td><td>\(E[\sum X_i]=\sum E[X_i]\), no independence needed</td><td>Count things with indicator variables</td></tr>
+<tr><td>Tower law</td><td>\(E[X]=E[E[X\mid Y]]\)</td><td>Condition on the first step</td></tr>
+<tr><td>Variance of a sum</td><td>\(\mathrm{Var}(\sum X_i)=\sum\mathrm{Var}X_i+2\sum_{i\lt j}\mathrm{Cov}(X_i,X_j)\)</td><td>Portfolio risk</td></tr>
+<tr><td>Law of total variance</td><td>\(\mathrm{Var}X=E[\mathrm{Var}(X\mid Y)]+\mathrm{Var}(E[X\mid Y])\)</td><td>Mixtures, random sums</td></tr>
+<tr><td>Symmetry</td><td>Exchangeable items share expectations</td><td>Shuffles, random orderings</td></tr>
+</table></div>
+<div class="two"><div>
+<h3>Classic results to know cold</h3>
+<ul>
+<li>Fixed points of a random permutation: expectation 1 for every \(n\), by indicators.</li>
+<li>Coupon collector with \(n\) types: \(E[T]=nH_n\approx n\ln n+0.577n\).</li>
+<li>Expected flips of a fair coin until <b>HH</b>: 6. Until <b>HT</b>: 4. They differ because HH overlaps with itself.</li>
+<li>Expected maximum of two uniform(0,1): 2/3. Of \(n\): \(n/(n+1)\).</li>
+</ul></div><div>
+<div class="note"><b>Derive: flips until HH</b><p>Let \(E\) be the expectation. From start: flip T (prob ½) returns to start, flip H goes to state H. From H: flip H ends, flip T returns to start. So \(E=1+\tfrac12E+\tfrac12E_H\) and \(E_H=1+\tfrac12E\). Solve: \(E_H=1+E/2\), \(E=1+E/2+\tfrac12+E/4\Rightarrow E/4=3/2\Rightarrow E=6\).</p></div></div></div>
+<pre data-lang="python" data-run>import numpy as np
+rng = np.random.default_rng(1)
+def flips_until(pattern, trials=200_000):
+    total = 0
+    for _ in range(trials):
+        s, n = "", 0
+        while not s.endswith(pattern):
+            s += "H" if rng.random() &lt; .5 else "T"; n += 1
+            s = s[-len(pattern):]
+        total += n
+    return total / trials
+print(flips_until("HH"), flips_until("HT"))   # about 6.0 and 4.0</pre>

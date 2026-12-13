@@ -1,0 +1,61 @@
+/* Anumana design tokens.
+   Principle: neutral surfaces, one accent (cobalt), semantic colours reserved for market meaning
+   (gain / loss) and for callouts. Everything is flat: hairlines instead of shadows, no gradients. */
+:root{
+  --font-ui:"Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --font-read:"Newsreader","Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+  --font-mono:"Geist Mono",ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --font-deva:"Noto Sans Devanagari","Nirmala UI",sans-serif;
+
+  --r-1:4px; --r-2:6px; --r-3:10px; --r-4:14px;
+  --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:24px; --s-6:32px; --s-7:48px; --s-8:64px;
+  --nav-w:272px; --top-h:56px; --toc-w:208px;
+  --ease:cubic-bezier(.2,.7,.2,1); --ease-in:cubic-bezier(.4,0,1,1);
+  --t-fast:120ms; --t-med:220ms; --t-slow:420ms;
+}
+
+/* ---------- dark (default) ---------- */
+:root,:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0e0f11;      /* page */
+  --bg-1:#121417;    /* nav, rails */
+  --bg-2:#171a1e;    /* panels */
+  --bg-3:#1e2227;    /* inputs, hover */
+  --bg-4:#272c33;    /* pressed, tracks */
+  --line:#24282e;    /* hairline */
+  --line-2:#323842;  /* stronger */
+  --fg:#e8e6e1;      /* text */
+  --fg-2:#a9a69f;    /* secondary */
+  --fg-3:#76736d;    /* tertiary / placeholders */
+  --accent:#7d9bff;  /* links, focus, selected */
+  --accent-fill:#4f6fef;
+  --accent-ink:#ffffff;
+  --accent-soft:rgba(125,155,255,.12);
+  --accent-line:rgba(125,155,255,.38);
+  --gain:#3cc78f; --loss:#f0675b; --warn:#e5ad45; --info:#7d9bff;
+  --gain-soft:rgba(60,199,143,.12); --loss-soft:rgba(240,103,91,.12); --warn-soft:rgba(229,173,69,.12);
+  --c1:#7d9bff; --c2:#e5ad45; --c3:#3cc7ab; --c4:#f07c92; --c5:#b790ff; --c6:#8cb3c9;
+  --code-bg:#101215; --code-fg:#d9d7d2;
+  --tok-kw:#c792ea; --tok-str:#a5d68a; --tok-num:#f2a974; --tok-com:#6a6e75; --tok-fn:#82aaff; --tok-ty:#7fd4c8; --tok-op:#9aa0a8;
+  --shadow-pop:0 12px 40px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.06);
+  --grid:rgba(255,255,255,.045);
+  /* legacy aliases for ported simulator code */
+  --acc:var(--accent); --jade:var(--gain); --red:var(--loss); --blue:var(--c1); --text:var(--fg); --mute:var(--fg-2); --surf:var(--bg-2); --bg2:var(--bg-1);
+}
+
+/* ---------- light ---------- */
+:root[data-theme="light"]{
+  color-scheme:light;
+  --bg:#faf9f6; --bg-1:#f3f1ec; --bg-2:#ffffff; --bg-3:#efede8; --bg-4:#e4e1da;
+  --line:#e3e0d8; --line-2:#cfcbc1;
+  --fg:#1b1c1e; --fg-2:#55575c; --fg-3:#8a8c91;
+  --accent:#3350d8; --accent-fill:#3350d8; --accent-ink:#fff;
+  --accent-soft:rgba(51,80,216,.08); --accent-line:rgba(51,80,216,.35);
+  --gain:#0e8a5f; --loss:#c93a30; --warn:#9a6a00; --info:#3350d8;
+  --gain-soft:rgba(14,138,95,.09); --loss-soft:rgba(201,58,48,.08); --warn-soft:rgba(154,106,0,.09);
+  --c1:#3350d8; --c2:#b9770e; --c3:#0b8a74; --c4:#c23b5d; --c5:#7448cf; --c6:#58798f;
+  --code-bg:#f6f4ef; --code-fg:#26282b;
+  --tok-kw:#8a3fc7; --tok-str:#3f7d1f; --tok-num:#b3541a; --tok-com:#8a8d93; --tok-fn:#2757c9; --tok-ty:#0b7a6b; --tok-op:#6d7076;
+  --shadow-pop:0 12px 32px rgba(30,30,20,.14),0 0 0 1px rgba(0,0,0,.06);
+  --grid:rgba(0,0,0,.05);
+}

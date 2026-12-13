@@ -1,0 +1,22 @@
+<!--meta {"title":"Numbers, percentages and logarithms","summary":"Fractions, percentages, exponents and logs: the arithmetic of growth, which is what finance is made of.","level":"Basics","kw":"percent fraction exponent logarithm growth rate of 72 compounding e"}-->
+<h2>Fractions and percentages without fear</h2>
+<p>A percentage is a fraction with denominator 100. Most mistakes come from forgetting <em>of what</em>. If a stock falls 50% and then rises 50%, you are not back where you started: \(100 \to 50 \to 75\). A fall of \(x\) needs a rise of \(x/(1-x)\) to recover. A 20% loss needs a 25% gain; a 50% loss needs 100%.</p>
+<div class="note ex"><b>Worked example</b><p>A fund returns +10%, −10%, +10%, −10%. Multiply growth factors: \(1.1 \times 0.9 \times 1.1 \times 0.9 = 0.9801\). It lost 1.99% even though the average return was 0. The average of <em>returns</em> overstates what you earn; the average of <em>log returns</em> is what compounds.</p></div>
+<h2>Exponents: the language of repeated growth</h2>
+<p>\(a^n\) means multiply \(a\) by itself \(n\) times, and the rules follow from that: \(a^m a^n = a^{m+n}\), \((a^m)^n = a^{mn}\), \(a^{-n} = 1/a^n\), \(a^{1/2} = \sqrt a\). Anything to the power 0 is 1, because dividing \(a^n\) by itself should give 1.</p>
+<h2>Logarithms: undoing the exponent</h2>
+<p>\(\log_a x = y\) means \(a^y = x\). Logs turn multiplication into addition: \(\log(xy)=\log x+\log y\), and powers into products: \(\log(x^k)=k\log x\). That is why returns are modelled with logs: two successive growth factors multiply, but their logs add.</p>
+<ul><li>\(\ln\) is the natural log, base \(e \approx 2.71828\).</li><li>For small \(r\): \(\ln(1+r)\approx r\). A 2% gain is a log return of about 1.98%.</li><li>\(\log_2 1000 \approx 10\), because \(2^{10}=1024\). Handy for complexity and information.</li></ul>
+<h2>Compounding and the number e</h2>
+<p>If you earn rate \(r\) per year paid \(n\) times a year, after \(T\) years each unit becomes \((1+r/n)^{nT}\). As \(n\to\infty\) this tends to \(e^{rT}\). Use the figure to see how little is gained beyond daily compounding, and how far above simple interest the curve climbs.</p>
+<fig data-w="compound">At 20% over 6 years: simple interest gives 2.2, annual compounding 2.99, continuous 3.32. The gap between curves grows with both rate and time.</fig>
+<h3>Rule of 72</h3>
+<p>Money doubles in about \(72/r\) years at \(r\)% a year. It comes from \(\ln 2 \approx 0.693\): doubling needs \(rT\approx0.693\), and 72 divides nicely. At 8% it takes about 9 years (exact: 9.01).</p>
+<h2>Orders of magnitude and estimation</h2>
+<p>Interviewers love estimates. Work in powers of ten and round aggressively, then correct. Useful anchors: \(2^{10}\approx 10^3\); \(\log_{10}2\approx0.30\); \(\sqrt2\approx1.41\); \(\sqrt{10}\approx3.16\); \(\ln10\approx2.30\); a year has \(\approx 3.15\times10^7\) seconds and a trading year has 252 days.</p>
+<div class="note int"><b>Interview habit</b><p>State the answer's size first ("about 10 million"), then refine. A result off by a factor of 1000 usually signals a unit slip, which a quick sanity check catches.</p></div>
+<h2>Check yourself</h2>
+<details class="check"><summary>1. An asset loses 30%. What gain restores it?</summary><p>\(0.3/0.7\approx 42.9\%\).</p></details>
+<details class="check"><summary>2. Estimate \(1.03^{30}\) without a calculator.</summary><p>\(\ln1.03\approx0.0296\), times 30 is 0.887, and \(e^{0.887}\approx2.43\). Exact: 2.427.</p></details>
+<details class="check"><summary>3. Simplify \(\log_2 8 + \log_2 \tfrac14\).</summary><p>\(3 + (-2) = 1\).</p></details>
+<p>Next: <a href="#/found/algebra">algebra and sums</a>, the toolkit for rearranging formulas.</p>

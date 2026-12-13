@@ -1,0 +1,37 @@
+<!--meta {"title": "Concurrency and systems", "summary": "The two indices sit on separate cache lines. If they shared one, the producer and consumer would keep invalidating each other's cache, which is the false sharing problem…", "level": "QD core", "kw": "thread mutex atomic lock free spsc queue memory order tcp udp linux kernel bypass"}-->
+<ul>
+<li><b>Threads and locks</b>: mutex, condition variable, deadlock (four conditions, break one), priority inversion.</li>
+<li><b>Atomics and memory ordering</b>: <code>relaxed</code>, <code>acquire</code>, <code>release</code>, <code>seq_cst</code>. Release on write pairs with acquire on read to publish data safely.</li>
+<li><b>Lock-free single producer single consumer ring buffer</b>: the standard low latency queue between a market data thread and a strategy thread.</li>
+<li><b>Networking</b>: TCP gives order and retransmission but adds latency. Market data often arrives over UDP multicast with sequence numbers, so you must detect gaps. Know the idea of kernel bypass.</li>
+<li><b>Operating systems</b>: virtual memory, page faults, context switches, CPU pinning, huge pages, NUMA.</li>
+<li><b>Measure</b>: report percentiles (p50, p99, p99.9), not just means. Tail latency is what loses money.</li>
+</ul>
+<pre data-lang="cpp">#include &lt;atomic&gt;
+#include &lt;array&gt;
+#include &lt;optional&gt;
+
+// Single producer, single consumer lock-free ring buffer.
+template &lt;typename T, size_t N&gt;            // N must be a power of two
+class SpscQueue {
+    static_assert((N &amp; (N - 1)) == 0, "N must be power of two");
+    std::array&lt;T, N&gt; buf_;
+    alignas(64) std::atomic&lt;size_t&gt; head_{0};   // written by consumer
+    alignas(64) std::atomic&lt;size_t&gt; tail_{0};   // written by producer
+public:
+    bool push(const T&amp; v) {                      // producer thread only
+        size_t t = tail_.load(std::memory_order_relaxed);
+        if (t - head_.load(std::memory_order_acquire) == N) return false; // full
+        buf_[t &amp; (N - 1)] = v;
+        tail_.store(t + 1, std::memory_order_release);                    // publish
+        return true;
+    }
+    std::optional&lt;T&gt; pop() {                     // consumer thread only
+        size_t h = head_.load(std::memory_order_relaxed);
+        if (h == tail_.load(std::memory_order_acquire)) return std::nullopt; // empty
+        T v = buf_[h &amp; (N - 1)];
+        head_.store(h + 1, std::memory_order_release);
+        return v;
+    }
+};</pre>
+<div class="note pit"><b>Why the alignment</b><p>The two indices sit on separate cache lines. If they shared one, the producer and consumer would keep invalidating each other's cache, which is the false sharing problem described in the C++ topic.</p></div>

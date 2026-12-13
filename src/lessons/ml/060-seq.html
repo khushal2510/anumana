@@ -1,0 +1,21 @@
+<!--meta {"title": "Sequence models and Transformers", "summary": "", "level": "MLR core", "kw": "rnn lstm attention transformer self attention positional encoding sequence time series deep learning"}-->
+<ul>
+<li><b>RNN and LSTM</b>: carry a hidden state through time. LSTM gates control what to remember, easing vanishing gradients.</li>
+<li><b>Temporal convolutions</b>: causal, dilated convolutions capture long context with parallel training.</li>
+<li><b>Self-attention</b>: \(\mathrm{Attn}(Q,K,V)=\mathrm{softmax}\!\big(QK^\top/\sqrt{d_k}\big)V\). Each position takes a weighted average of values, with weights from query-key similarity. The \(\sqrt{d_k}\) keeps dot products from saturating the softmax.</li>
+<li><b>Transformer</b>: attention plus feed forward blocks, residuals, layer norm and positional information. Cost is \(O(n^2d)\) in sequence length \(n\), a central practical limit.</li>
+<li>Be ready to explain causal masking, why multiple heads, and how you would adapt a Transformer to limit order book data.</li>
+</ul>
+<pre data-lang="python" data-run>import numpy as np
+def attention(Q, K, V, causal=True):
+    d = Q.shape[-1]
+    scores = Q @ K.T / np.sqrt(d)
+    if causal:                                   # position i may only look at j &lt;= i
+        scores = np.where(np.tril(np.ones_like(scores)) == 1, scores, -1e9)
+    w = np.exp(scores - scores.max(-1, keepdims=True))
+    w /= w.sum(-1, keepdims=True)                # softmax over keys
+    return w @ V, w
+rng = np.random.default_rng(0)
+Q = K = V = rng.normal(size=(5, 8))
+out, w = attention(Q, K, V)
+print(w.round(2))                                # lower triangular rows sum to 1</pre>

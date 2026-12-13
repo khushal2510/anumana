@@ -1,0 +1,25 @@
+<!--meta {"title": "Advanced linear algebra and covariance estimation", "summary": "500 stocks, 1000 daily returns: \\(q=0.5\\). The noise band is \\([(1-0.707)^2,(1+0.707)^2]=[0.086,\\,2.914]\\). A market factor eigenvalue of 150 is clearly signal.…", "level": "Tier one", "kw": "cholesky condition number woodbury random matrix marchenko pastur shrinkage ledoit wolf eigenvalue noise covariance cleaning matrix calculus"}-->
+<ul>
+<li><b>Cholesky</b>: a PSD matrix factors as \(\Sigma=LL^\top\) with \(L\) lower triangular. It simulates correlated normals (\(Y=LZ\)), solves \(\Sigma x=b\) cheaply and checks positive definiteness.</li>
+<li><b>Condition number</b> \(\kappa=\lambda_{\max}/\lambda_{\min}\). Solving \(Ax=b\) loses about \(\log_{10}\kappa\) digits of accuracy. It also sets the zig-zag speed of gradient descent.</li>
+<li><b>Matrix calculus</b>: \(\nabla_x(a^\top x)=a\), \(\nabla_x(x^\top Ax)=(A+A^\top)x\), \(\nabla_X\ln\det X=X^{-\top}\).</li>
+<li><b>Woodbury / Sherman-Morrison</b>: \((A+uv^\top)^{-1}=A^{-1}-\dfrac{A^{-1}uv^\top A^{-1}}{1+v^\top A^{-1}u}\). Updates an inverse in \(O(n^2)\), the basis of recursive least squares.</li>
+<li><b>Noisy sample covariance</b>: with \(N\) assets and \(T\) observations, the sample covariance has \(N(N+1)/2\) parameters. If \(N/T\) is not small, its eigenvalues spread out even when the truth is the identity.</li>
+<li><b>Marchenko-Pastur law</b>: for iid unit variance data with ratio \(q=N/T\le1\), sample eigenvalues of the correlation structure fill \([(1-\sqrt q)^2,\ (1+\sqrt q)^2]\). Eigenvalues inside that band are indistinguishable from noise. Only those above it are signal.</li>
+<li><b>Cleaning</b>: shrink toward a structured target (Ledoit-Wolf), clip noise eigenvalues, or impose a factor structure \(\Sigma=BFB^\top+D\).</li>
+</ul>
+<div class="note ex"><b>Worked example</b><p>500 stocks, 1000 daily returns: \(q=0.5\). The noise band is \([(1-0.707)^2,(1+0.707)^2]=[0.086,\,2.914]\). A market factor eigenvalue of 150 is clearly signal. Eigenvalues of 2.5 are not.</p></div>
+<pre data-lang="python" data-run>import numpy as np
+rng = np.random.default_rng(0)
+N, T = 500, 1000
+X = rng.standard_normal((T, N))                       # true covariance = identity
+ev = np.linalg.eigvalsh(np.cov(X, rowvar=False))
+q = N / T
+print("empirical eigenvalue range:", ev.min().round(3), ev.max().round(3))
+print("Marchenko-Pastur edges    :", round((1 - q**.5)**2, 3), round((1 + q**.5)**2, 3))
+
+# Ledoit-Wolf style shrinkage toward scaled identity
+S = np.cov(X, rowvar=False); mu = np.trace(S) / N
+alpha = 0.3
+S_shrunk = (1 - alpha) * S + alpha * mu * np.eye(N)
+print("condition numbers:", np.linalg.cond(S).round(1), "-&gt;", np.linalg.cond(S_shrunk).round(1))</pre>

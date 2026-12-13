@@ -1,0 +1,30 @@
+<!--meta {"title": "Linear algebra", "summary": "Almost everything in quant work is a matrix: returns across assets and time, covariance, features, model weights. Think of a matrix \\(A\\) as a machine that stretches and…", "level": "Foundation", "kw": "matrix eigenvalue svd pca projection covariance"}-->
+<p>Almost everything in quant work is a matrix: returns across assets and time, covariance, features, model weights. Think of a matrix \(A\) as a machine that stretches and rotates space.</p>
+<div class="two"><div>
+<h3>Ideas you must own</h3>
+<ul>
+<li><b>Dot product</b> \(x\cdot y=\sum x_iy_i=\|x\|\|y\|\cos\theta\). Zero means orthogonal. Covariance is a dot product of demeaned vectors.</li>
+<li><b>Rank</b> is the number of independent directions. A rank deficient \(X^\top X\) cannot be inverted, which is why collinear features break OLS.</li>
+<li><b>Eigen pair</b> \(Av=\lambda v\): a direction \(A\) only stretches. A symmetric matrix has real eigenvalues and orthogonal eigenvectors: \(A=Q\Lambda Q^\top\).</li>
+<li><b>Positive semi-definite</b> \(x^\top A x\ge0\) for all \(x\). Every covariance matrix is PSD, since \(w^\top\Sigma w=\mathrm{Var}(w^\top r)\ge0\).</li>
+<li><b>SVD</b> \(A=U\Sigma V^\top\) exists for any matrix. Singular values are the square roots of eigenvalues of \(A^\top A\).</li>
+</ul></div><div>
+<h3>PCA in one line</h3>
+<p>Centre the data matrix \(X\) (rows are observations). The principal components are eigenvectors of \(\frac{1}{n}X^\top X\), ordered by eigenvalue. The eigenvalue is the variance captured along that direction.</p>
+<h3>Projection</h3>
+<p>The projection of \(y\) onto the column space of \(X\) is \(\hat y = X(X^\top X)^{-1}X^\top y\). That is OLS seen geometrically: the fit is the closest point in the subspace.</p>
+</div></div>
+<div class="note ex"><b>Worked example</b><p>For \(A=\begin{pmatrix}2&1\\1&2\end{pmatrix}\): \(\det(A-\lambda I)=(2-\lambda)^2-1=0\Rightarrow\lambda=3,1\). Eigenvectors \((1,1)/\sqrt2\) and \((1,-1)/\sqrt2\). Trace \(=4=3+1\) and determinant \(=3=3\cdot1\): sum of eigenvalues is the trace, product is the determinant. Interviewers like this check.</p></div>
+<pre data-lang="python" data-run>import numpy as np
+rng = np.random.default_rng(0)
+X = rng.multivariate_normal([0, 0], [[3, 1.5], [1.5, 1]], size=5000)
+Xc = X - X.mean(0)
+cov = Xc.T @ Xc / (len(Xc) - 1)
+vals, vecs = np.linalg.eigh(cov)          # ascending order
+order = vals.argsort()[::-1]
+print("variance explained:", vals[order] / vals.sum())
+print("first PC:", vecs[:, order[0]])
+# same answer through SVD
+U, S, Vt = np.linalg.svd(Xc, full_matrices=False)
+print("SVD check:", S**2 / (len(Xc) - 1))</pre>
+<p><a class="btn sm" href="#/sims/pca">Open the PCA lab</a> <a class="btn sm" href="#/problems">Linear algebra problems</a></p>

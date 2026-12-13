@@ -1,0 +1,71 @@
+<!--meta {"title": "Cheat sheet", "summary": "One page of results to know cold. Skim it the night before.", "level": "Reference", "kw": "formulas cheat sheet summary"}-->
+<div class="grid g2 cs">
+    <div class="card"><h3>Probability and expectation</h3><ul>
+      <li>\(P(A\mid B)=P(A\cap B)/P(B)\), Bayes: posterior odds = prior odds × likelihood ratio.</li>
+      <li>\(E[X]=\sum P(X\ge k)\) for nonnegative integers. \(\mathrm{Var}X=E[X^2]-E[X]^2\).</li>
+      <li>Geometric mean \(1/p\). Coupon collector \(nH_n\). Pattern waiting time: sum of \(m^k\) over overlaps.</li>
+      <li>Gambler's ruin fair: \(i/N\), duration \(i(N-i)\). Biased: \((1-r^i)/(1-r^N)\), \(r=q/p\).</li>
+      <li>Order stats of \(n\) uniforms: \(E[X_{(k)}]=k/(n+1)\).</li>
+      <li>Poisson: mean = variance = \(\lambda\), gaps Exp(\(\lambda\)), thinning stays Poisson.</li>
+      <li>Law of total variance: \(E[\mathrm{Var}(X|Y)]+\mathrm{Var}(E[X|Y])\).</li>
+      <li>Random sum: \(E=E[N]E[X]\), \(\mathrm{Var}=E[N]\mathrm{Var}X+\mathrm{Var}N\,(EX)^2\).</li>
+      <li>Reflection: \(P(\max W\ge a)=2P(W_t\ge a)\). Ballot: \((a-b)/(a+b)\).</li></ul></div>
+    <div class="card"><h3>Statistics and ML</h3><ul>
+      <li>OLS \(\hat\beta=(X^\top X)^{-1}X^\top y\). Ridge adds \(\lambda I\). Lasso soft-thresholds.</li>
+      <li>MSE = bias² + variance. Std error \(\sigma/\sqrt n\). Sharpe t-stat \(\approx SR\sqrt T\).</li>
+      <li>Best of \(m\) random strategies has Sharpe about \(\sqrt{2\ln m}\) standard errors.</li>
+      <li>Logistic gradient \((p-y)x\). Softmax CE gradient \(p-y\).</li>
+      <li>Adam: \(m,v\) moving averages, bias-corrected, step \(\hat m/(\sqrt{\hat v}+\epsilon)\).</li>
+      <li>Attention \(\mathrm{softmax}(QK^\top/\sqrt{d})V\), cost \(O(n^2d)\), layer params \(\approx12d^2\).</li>
+      <li>Purge and embargo for overlapping labels. IC of 0.02 to 0.05 can pay.</li>
+      <li>Fundamental law: \(IR\approx IC\sqrt{N}\).</li></ul></div>
+    <div class="card"><h3>Stochastic calculus and options</h3><ul>
+      <li>\((dW)^2=dt\). Ito: \(df=f'dX+\tfrac12f''b^2dt\).</li>
+      <li>GBM: \(S_T=S_0e^{(\mu-\sigma^2/2)T+\sigma W_T}\). Median grows at \(\mu-\sigma^2/2\).</li>
+      <li>BS call \(SN(d_1)-Ke^{-rT}N(d_2)\). Put-call parity \(C-P=S-Ke^{-rT}\).</li>
+      <li>ATM call \(\approx0.4S\sigma\sqrt T\), ATM straddle \(\approx0.8S\sigma\sqrt T\).</li>
+      <li>\(\Delta=N(d_1)\), \(\Gamma=\varphi(d_1)/(S\sigma\sqrt T)\), vega \(=S\varphi(d_1)\sqrt T\).</li>
+      <li>Hedged PnL \(\approx\tfrac12\Gamma S^2(\sigma_{real}^2-\sigma_{imp}^2)dt\).</li>
+      <li>Daily vol = annual vol / 16. Futures \(F=Se^{(r-q)T}\).</li>
+      <li>Kelly: \(f^*=p-q/b\), Gaussian \(\mu/\sigma^2\).</li></ul></div>
+    <div class="card"><h3>Market making and microstructure</h3><ul>
+      <li>Spread from informed share: \(\mu(V_H-V_L)\).</li>
+      <li>Reservation price \(r=s-q\gamma\sigma^2(T-t)\).</li>
+      <li>Microprice \(=(aQ_b+bQ_a)/(Q_b+Q_a)\). Imbalance \((Q_b-Q_a)/(Q_b+Q_a)\).</li>
+      <li>Square-root impact \(\Delta P\approx Y\sigma\sqrt{Q/V}\).</li>
+      <li>Queue wait \(\approx\) shares ahead / hit rate.</li>
+      <li>Strategy Sharpe \(\approx(e/s)\sqrt N\) for \(N\) independent trades.</li>
+      <li>Diversification floor \(\sqrt\rho\,\sigma\) for equal-weight, equal-vol assets.</li>
+      <li>Min-variance weights \(\Sigma^{-1}\mathbf1/(\mathbf1^\top\Sigma^{-1}\mathbf1)\).</li></ul></div>
+    <div class="card"><h3>Complexity and algorithms</h3><ul>
+      <li>Sort \(O(n\log n)\). Hash \(O(1)\) average. Heap push and pop \(O(\log n)\). Balanced BST \(O(\log n)\).</li>
+      <li>Quickselect \(O(n)\) average. Binary search \(O(\log n)\). BFS and DFS \(O(V+E)\). Dijkstra \(O((V+E)\log V)\).</li>
+      <li>DP: state, transition, base case, order. Knapsack \(O(nW)\). LIS \(O(n\log n)\).</li>
+      <li>Fenwick and segment tree \(O(\log n)\). Union-find \(\approx O(1)\). Sieve \(O(n\log\log n)\).</li>
+      <li>Two pointers, sliding window, monotonic stack: \(O(n)\).</li>
+      <li>\(x\,\&\,(x-1)\) clears lowest set bit. XOR cancels pairs. \(2^{10}\approx10^3\).</li></ul></div>
+    <div class="card"><h3>Latency and systems numbers</h3><ul>
+      <li>L1 about 1 ns, L2 3 to 5 ns, L3 10 to 40 ns, DRAM 60 to 100 ns.</li>
+      <li>Branch mispredict about 15 to 20 cycles. Syscall 0.1 to 1 µs. Context switch 1 to 5 µs.</li>
+      <li>Light: 5 µs per km in fibre, 3.3 µs per km in air. 64 B at 10 Gbit/s is about 51 ns on the wire.</li>
+      <li>Cache line 64 B. Page 4 KB (huge: 2 MB, 1 GB).</li>
+      <li>Little's law \(L=\lambda W\). Report p50, p99, p99.9, max.</li>
+      <li>Acquire/release pairs publish data. \(TCP\_NODELAY\) disables Nagle. UDP multicast needs gap handling.</li>
+      <li>False sharing: separate hot variables by 64 B.</li></ul></div>
+    <div class="card"><h3>Mental maths</h3><ul>
+      <li>\(1/7=0.142857\), \(1/8=0.125\), \(1/9=0.111\), \(1/16=0.0625\).</li>
+      <li>\(\sqrt2=1.414\), \(\sqrt3=1.732\), \(\ln2=0.693\), \(\ln10=2.303\), \(e=2.718\).</li>
+      <li>\(a^2=(a-d)(a+d)+d^2\). \(47\times63=47\times60+47\times3\).</li>
+      <li>Rule of 72. \(1.05^{10}\approx1.63\). \(2^{10}=1024\), \(2^{20}\approx10^6\), \(2^{30}\approx10^9\).</li>
+      <li>\(\sum_1^n k=n(n+1)/2\), \(\sum k^2=n(n+1)(2n+1)/6\).</li>
+      <li>Normal: 68, 95, 99.7 within 1, 2, 3 sigma. \(z_{0.975}=1.96\), \(z_{0.99}=2.33\).</li></ul></div>
+    <div class="card"><h3>Linear algebra and optimisation</h3><ul>
+      <li>Trace = sum of eigenvalues, determinant = product. Symmetric: real eigenvalues, orthogonal eigenvectors.</li>
+      <li>Covariance is PSD. PCA = eigenvectors of covariance. SVD \(A=U\Sigma V^\top\).</li>
+      <li>Condition number \(\kappa=\lambda_{\max}/\lambda_{\min}\). GD stable for \(\eta<2/\lambda_{\max}\).</li>
+      <li>KKT: stationarity, feasibility, \(\lambda\ge0\), \(\lambda g=0\).</li>
+      <li>Marchenko-Pastur band \([(1-\sqrt q)^2,(1+\sqrt q)^2]\), \(q=N/T\).</li>
+      <li>Kalman gain \(K=P^-/(P^-+R)\). OU half-life \(\ln2/\theta\). AR(1) half-life \(\ln0.5/\ln\phi\).</li>
+      <li>Cholesky \(\Sigma=LL^\top\), correlated draw \(Y=LZ\).</li></ul></div>
+  </div>
+

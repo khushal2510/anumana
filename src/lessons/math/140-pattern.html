@@ -1,0 +1,16 @@
+<!--meta {"title": "Martingale methods and pattern problems", "summary": "Before each flip a new gambler arrives and bets $1 that the next symbols spell the pattern, rolling winnings over at fair odds. Total money in is the number of flips…", "level": "Tier one", "kw": "wald identity abracadabra pattern optional stopping martingale gambler stopping time expected waiting time hhh"}-->
+<ul>
+<li><b>Wald's identity</b>: if \(N\) is a stopping time with \(E[N]<\infty\) and the \(X_i\) are iid with mean \(\mu\), then \(E\big[\sum_{i\le N}X_i\big]=E[N]\,\mu\). Use it to turn "expected total" questions into "expected number of steps".</li>
+<li><b>Optional stopping</b> needs a condition: bounded stopping time, bounded increments with \(E[\tau]<\infty\), or uniform integrability. Without one it can give nonsense, as in doubling strategies.</li>
+<li><b>Pattern waiting times</b>: the expected number of fair flips (or draws) until a pattern \(A\) first appears equals the sum of \(m^k\) over every \(k\) for which the first \(k\) symbols of \(A\) equal its last \(k\) symbols, where \(m\) is the alphabet size.</li>
+</ul>
+<div class="tblw"><table>
+<tr><th>Pattern (fair coin)</th><th>Overlaps \(k\)</th><th>Expected flips</th></tr>
+<tr><td>HT</td><td>2</td><td>\(2^2=4\)</td></tr>
+<tr><td>HH</td><td>1, 2</td><td>\(2+4=6\)</td></tr>
+<tr><td>HHH</td><td>1, 2, 3</td><td>\(2+4+8=14\)</td></tr>
+<tr><td>HTH</td><td>1, 3</td><td>\(2+8=10\)</td></tr>
+<tr><td>ABRACADABRA (26 letters)</td><td>1, 4, 11</td><td>\(26+26^4+26^{11}\)</td></tr>
+</table></div>
+<div class="note"><b>Why the rule works (casino argument)</b><p>Before each flip a new gambler arrives and bets $1 that the next symbols spell the pattern, rolling winnings over at fair odds. Total money in is the number of flips \(T\). When the pattern completes, only gamblers whose bet still matches a suffix of the pattern are alive, and they hold \(m^k\) for the overlap lengths \(k\). The game is fair, so \(E[T]=\sum m^k\).</p></div>
+<div class="note int"><b>Competing patterns (Penney's game)</b><p>Two players each pick a different 3-flip pattern and the sequence that appears first wins. The second player can always do better than even. Rule: take the first player's pattern, drop its last symbol, put the opposite of its middle symbol at the front. If the first player picks HHH, reply THH and win 7 times out of 8. The relation is non-transitive.</p></div>

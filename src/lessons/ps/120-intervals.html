@@ -1,0 +1,36 @@
+<!--meta {"title":"Pattern: intervals and sweep line","summary":"Sort by start, then sweep: merge overlaps, count simultaneous events, and find free slots.","level":"Pattern","kw":"intervals merge overlap meeting rooms sweep line sort start end schedule insert"}-->
+<h2>Recognise it</h2>
+<p>Inputs are pairs \([start, end]\): meetings, orders resting in a book, time windows, price bands. Questions: merge overlapping ranges, insert a new one, find the minimum number of rooms (maximum simultaneous overlap), or find where two lists intersect. Nearly all are solved by <b>sorting by start</b> and one sweep.</p>
+<step data-v="intervals">Change the intervals and toggle between merge and room counting. Notice that after sorting, an interval can only overlap the one currently being built.</step>
+<h2>Merge overlapping intervals</h2>
+<pre data-lang="python" data-run>
+def merge(iv):
+    iv.sort()
+    out = []
+    for s, e in iv:
+        if out and s <= out[-1][1]:                 # overlaps (touching counts here)
+            out[-1][1] = max(out[-1][1], e)
+        else:
+            out.append([s, e])
+    return out
+print(merge([[1, 3], [2, 6], [8, 10], [15, 18], [17, 20]]))
+</pre>
+<p>Decide whether touching intervals (\(e=s\)) overlap. "[1,2] and [2,3]" merge here; for meeting rooms they do not conflict, so use <code>&lt;</code> instead of <code>&lt;=</code>.</p>
+<h2>Minimum meeting rooms: the sweep line</h2>
+<p>Turn each interval into two events, +1 at the start and −1 at the end. Sort events (ends before starts at the same time) and track the running count; its maximum is the answer.</p>
+<pre data-lang="python" data-run>
+def min_rooms(iv):
+    ev = []
+    for s, e in iv: ev += [(s, 1), (e, -1)]
+    ev.sort()                         # (t, -1) sorts before (t, +1): room freed first
+    cur = best = 0
+    for _, d in ev:
+        cur += d; best = max(best, cur)
+    return best
+print(min_rooms([[0, 30], [5, 10], [15, 20]]))   # 2
+</pre>
+<h2>Intersections of two sorted lists</h2>
+<p>Two pointers: the overlap of \(A[i]\) and \(B[j]\) is \([\max(s),\min(e)]\) if nonempty; advance the pointer whose interval ends first.</p>
+<div class="note int"><b>Quant flavour</b><p>Aggregating a stream of events into time buckets and detecting overlapping order lifetimes use exactly this shape. The same sweep counts the maximum number of resting orders on a venue.</p></div>
+<h2>Practise</h2>
+<p><a href="#/lab/merge-intervals">Merge intervals</a> · <a href="#/lab/min-meeting-rooms">Meeting rooms II</a> · <a href="#/lab/interval-intersections">Interval list intersections</a> · <a href="#/lab/max-non-overlapping">Max non-overlapping intervals</a> (greedy)</p>

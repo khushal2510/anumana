@@ -1,0 +1,56 @@
+<!--meta {"title":"Pattern: hashing and counting","summary":"Trade memory for time: remember what you have seen so each lookup is O(1). Frequency tables, complements and grouping by a key.","level":"Pattern","kw":"hash map set dictionary counter two sum anagram frequency grouping complement"}-->
+<h2>Recognise it</h2>
+<p>Reach for a hash map or set when a brute force repeatedly asks "<em>have I seen this value?</em>" or "<em>how many times?</em>" Typical phrases: find a pair with a given sum, detect duplicates, count frequencies, group items that are "the same" in some sense, longest run of consecutive numbers.</p>
+<h2>How a hash table works</h2>
+<p>A hash function turns a key into a bucket index, so lookup jumps straight to the right place instead of scanning. Different keys can land in the same bucket (a <b>collision</b>); the table resolves them by chaining (a short list per bucket) or probing (try the next slot). While the load factor stays low, operations are \(O(1)\) on average. Insert keys and compare the two strategies.</p>
+<step data-v="hashtable">Add more keys than buckets in chaining mode and the lists lengthen; in probing mode the table fills and probes lengthen. That is why real tables resize at about 75% full.</step>
+<h2>Template 1: complement lookup</h2>
+<pre data-lang="python" data-run>
+def has_pair(nums, target):
+    seen = set()
+    for x in nums:
+        if target - x in seen:
+            return True
+        seen.add(x)
+    return False
+print(has_pair([8, 3, 5, 1], 9), has_pair([8, 3, 5, 1], 20))
+</pre>
+<h2>Template 2: frequency table</h2>
+<pre data-lang="python" data-run>
+from collections import Counter
+def first_unique(s):
+    c = Counter(s)
+    for i, ch in enumerate(s):
+        if c[ch] == 1:
+            return i
+    return -1
+print(first_unique("loveleetcode"))   # 2
+</pre>
+<h2>Template 3: group by a canonical key</h2>
+<p>Map every item to a key that is identical for items you consider equal. Anagrams share a sorted-letters key (or a 26-count tuple, which avoids the sort).</p>
+<pre data-lang="python" data-run>
+from collections import defaultdict
+def group_anagrams(words):
+    g = defaultdict(list)
+    for w in words:
+        g[tuple(sorted(w))].append(w)      # key must be hashable: tuple, not list
+    return list(g.values())
+print(group_anagrams(["eat", "tea", "tan", "ate", "nat", "bat"]))
+</pre>
+<h2>Template 4: a set to skip the sort</h2>
+<p>Longest consecutive sequence in \(O(n)\): put everything in a set, and start counting only from numbers that have no predecessor (<code>x-1 not in s</code>), so each run is walked once.</p>
+<pre data-lang="python" data-run>
+def longest_consecutive(nums):
+    s, best = set(nums), 0
+    for x in s:
+        if x - 1 not in s:               # x begins a run
+            y = x
+            while y + 1 in s: y += 1
+            best = max(best, y - x + 1)
+    return best
+print(longest_consecutive([100, 4, 200, 1, 3, 2]))   # 4
+</pre>
+<h2>Pitfalls</h2>
+<div class="note pit"><ul><li>Store <em>after</em> checking in complement problems, or an element pairs with itself.</li><li>Keys must be immutable and hashable. Convert lists to tuples. In JavaScript, <code>Map</code> distinguishes <code>1</code> from <code>"1"</code>; plain objects do not.</li><li>Floating-point keys are dangerous: round or scale to integers.</li><li>"Average \(O(1)\)" is not worst case. If an interviewer worries about adversarial input, mention a balanced tree (\(O(\log n)\)) or randomised hashing.</li></ul></div>
+<h2>Practise</h2>
+<p><a href="#/lab/two-sum">Two Sum</a> · <a href="#/lab/first-unique-char">First unique character</a> · <a href="#/lab/group-anagrams">Group anagrams</a> · <a href="#/lab/longest-consecutive">Longest consecutive sequence</a> · <a href="#/lab/subarray-sum-k">Subarray sum = k</a> (hash map of prefix sums)</p>

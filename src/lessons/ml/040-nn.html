@@ -1,0 +1,24 @@
+<!--meta {"title": "Neural networks and backpropagation", "summary": "", "level": "MLR core", "kw": "neural network backprop relu chain rule initialisation mlp activation"}-->
+<ul>
+<li>A layer computes \(h=\phi(Wx+b)\). Stacking layers with non-linear \(\phi\) (ReLU, tanh, GELU) gives a universal function approximator.</li>
+<li><b>Backpropagation</b> is the chain rule organised efficiently: compute the forward pass, then propagate gradients backward, reusing intermediate values. Cost is about twice the forward pass.</li>
+<li><b>Vanishing and exploding gradients</b>: repeated multiplication by weights or saturating activations shrinks or inflates gradients. Remedies: ReLU family, careful initialisation (Xavier, He), residual connections, normalisation, gradient clipping.</li>
+<li><b>Regularisation</b>: weight decay, dropout, early stopping, data augmentation, smaller models.</li>
+<li>Be able to derive the gradients for a two layer network by hand. It is a frequent ML research interview question.</li>
+</ul>
+<pre data-lang="python" data-run>import numpy as np
+# Two layer network learning XOR, with hand-written backprop
+rng = np.random.default_rng(0)
+X = np.array([[0,0],[0,1],[1,0],[1,1]], float); y = np.array([[0],[1],[1],[0]], float)
+W1 = rng.normal(0, 1, (2, 8)); b1 = np.zeros(8)
+W2 = rng.normal(0, 1, (8, 1)); b2 = np.zeros(1)
+sig = lambda z: 1 / (1 + np.exp(-z))
+for step in range(5000):
+    h = np.tanh(X @ W1 + b1); p = sig(h @ W2 + b2)           # forward
+    loss = -np.mean(y * np.log(p + 1e-9) + (1 - y) * np.log(1 - p + 1e-9))
+    dz2 = (p - y) / len(X)                                    # sigmoid + cross entropy
+    dW2, db2 = h.T @ dz2, dz2.sum(0)
+    dz1 = (dz2 @ W2.T) * (1 - h**2)                           # tanh' = 1 - tanh^2
+    dW1, db1 = X.T @ dz1, dz1.sum(0)
+    for P, G in ((W1, dW1), (b1, db1), (W2, dW2), (b2, db2)): P -= 0.5 * G
+print(round(loss, 4), p.round(2).ravel())                     # about [0, 1, 1, 0]</pre>

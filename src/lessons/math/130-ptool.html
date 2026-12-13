@@ -1,0 +1,45 @@
+<!--meta {"title": "Advanced probability toolkit", "summary": "These are the tools behind the harder questions at top firms. Each one converts a messy sum or integral into a short argument.", "level": "Tier one", "kw": "order statistics poisson process generating function mgf branching secretary derangement correlated normal cholesky inverse cdf box muller"}-->
+<p>These are the tools behind the harder questions at top firms. Each one converts a messy sum or integral into a short argument.</p>
+<div class="two"><div>
+<h3>Order statistics</h3>
+<p>For \(n\) iid Uniform(0,1) variables, the \(k\)-th smallest \(X_{(k)}\) has a Beta\((k,\,n-k+1)\) law, so \(E[X_{(k)}]=\dfrac{k}{n+1}\). The \(n\) points cut the unit interval into \(n+1\) gaps that are exchangeable, each with mean \(\tfrac1{n+1}\). The expected range is \(\dfrac{n-1}{n+1}\).</p>
+<h3>Poisson process</h3>
+<ul>
+<li>Counts in a window of length \(t\) are Poisson\((\lambda t)\). Gaps are Exponential\((\lambda)\).</li>
+<li>Given \(N(T)=n\), the arrival times are the order statistics of \(n\) iid Uniform(0,T).</li>
+<li>Merging independent streams adds rates. Independently thinning with keep-probability \(p\) gives a Poisson process of rate \(p\lambda\), independent of the discarded stream.</li>
+<li>Order arrivals in a book are often modelled this way. Real flow is clustered, which is why self-exciting (Hawkes) models exist.</li>
+</ul></div><div>
+<h3>Generating functions</h3>
+<ul>
+<li>Probability generating function \(G(s)=E[s^X]\). Independent sums multiply. \(E[X]=G'(1)\).</li>
+<li>Moment generating function \(M(t)=E[e^{tX}]\). For \(N(\mu,\sigma^2)\): \(M(t)=e^{\mu t+\sigma^2t^2/2}\).</li>
+<li><b>Branching process</b>: the extinction probability is the smallest root in \([0,1]\) of \(s=G(s)\), where \(G\) is the offspring PGF. If the mean offspring is at most 1 (excluding the trivial case) extinction is certain.</li>
+</ul>
+<h3>Simulation identities</h3>
+<ul>
+<li>Inverse CDF: \(F^{-1}(U)\) has law \(F\). So \(-\ln U/\lambda\sim\mathrm{Exp}(\lambda)\).</li>
+<li>Correlated normals: with \(X,Z\) independent \(N(0,1)\), \(Y=\rho X+\sqrt{1-\rho^2}\,Z\) has unit variance and correlation \(\rho\) with \(X\). In general use the Cholesky factor \(L\) of the covariance and set \(Y=LZ\).</li>
+</ul></div></div>
+<div class="note ex"><b>Worked example: extinction probability</b><p>Each individual has Poisson(1.5) children, so \(G(s)=e^{1.5(s-1)}\). Solve \(s=e^{1.5(s-1)}\). Iterating \(s\leftarrow G(s)\) from 0 converges to about \(0.417\). Check: \(e^{1.5(-0.583)}=e^{-0.875}\approx0.417\). The population dies out with probability 41.7% despite growing on average.</p></div>
+<div class="note int"><b>Two classics</b><p><b>Derangements</b>: the chance a random permutation has no fixed point is \(\sum_{k=0}^n(-1)^k/k!\to1/e\approx0.368\), by inclusion-exclusion. <b>Records</b>: the expected number of left-to-right maxima in a random permutation of \(n\) is \(H_n\), since position \(i\) is a record with probability \(1/i\).</p></div>
+<h3>The secretary problem</h3>
+<p>Candidates arrive in random order and you must accept or reject each on the spot, aiming for the single best. The optimal rule is to reject the first \(\approx n/e\), then take the first candidate better than all seen so far. Success probability tends to \(1/e\approx0.368\).</p>
+<pre data-lang="python" data-run>import numpy as np
+rng = np.random.default_rng(7)
+
+def secretary(n, cut, trials=100_000):
+    wins = 0
+    for _ in range(trials):
+        r = rng.permutation(n)                  # larger = better
+        best_seen = r[:cut].max() if cut else -1
+        pick = next((x for x in r[cut:] if x &gt; best_seen), r[-1])
+        wins += pick == n - 1
+    return wins / trials
+print(secretary(100, 37))          # about 0.37
+
+# correlated normals from independent ones
+rho = 0.6
+X, Z = rng.standard_normal((2, 1_000_000))
+Y = rho * X + np.sqrt(1 - rho**2) * Z
+print(np.corrcoef(X, Y)[0, 1], Y.var())      # about 0.6 and 1.0</pre>

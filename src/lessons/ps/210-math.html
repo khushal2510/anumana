@@ -1,0 +1,44 @@
+<!--meta {"title":"Pattern: math and number theory for coders","summary":"Primes and the sieve, gcd, modular arithmetic, fast exponentiation, combinatorics modulo a prime, and overflow awareness.","level":"Pattern","kw":"number theory sieve primes gcd modular exponentiation inverse binomial mod overflow factorial"}-->
+<h2>Primes and the sieve</h2>
+<p>Testing one number for primality by trial division up to \(\sqrt n\) costs \(O(\sqrt n)\). To find <em>all</em> primes up to \(n\), the <b>sieve of Eratosthenes</b> crosses out multiples of each prime, starting at \(p^2\) (smaller multiples were already removed): \(O(n\log\log n)\), nearly linear.</p>
+<step data-v="sieve">Watch each prime sweep its multiples. Only primes up to √n need to sweep: everything left after that is prime.</step>
+<pre data-lang="python" data-run>
+def sieve(n):
+    ok = [True] * (n + 1); ok[0:2] = [False, False]
+    for p in range(2, int(n ** 0.5) + 1):
+        if ok[p]:
+            ok[p*p::p] = [False] * len(ok[p*p::p])
+    return [i for i, v in enumerate(ok) if v]
+print(sieve(50))
+</pre>
+<h2>GCD and LCM</h2>
+<p>Euclid: \(\gcd(a,b)=\gcd(b,a\bmod b)\), \(O(\log\min(a,b))\). Then \(\mathrm{lcm}(a,b)=a\,b/\gcd(a,b)\) (divide first to avoid overflow).</p>
+<h2>Modular arithmetic</h2>
+<p>Answers "mod \(10^9+7\)" appear when results are huge. Addition, subtraction and multiplication all commute with mod: reduce after every step. Division does not: use the <b>modular inverse</b>, \(a^{-1}\equiv a^{p-2}\pmod p\) for prime \(p\) (Fermat's little theorem).</p>
+<h2>Fast exponentiation</h2>
+<p>Compute \(a^b\bmod m\) in \(O(\log b)\) by squaring: if \(b\) is even, \(a^b=(a^{b/2})^2\); if odd, one extra factor of \(a\).</p>
+<pre data-lang="python" data-run>
+MOD = 10**9 + 7
+def pow_mod(a, b, m=MOD):
+    r = 1; a %= m
+    while b:
+        if b & 1: r = r * a % m
+        a = a * a % m; b >>= 1
+    return r
+
+def ncr(n, r, m=MOD):                      # n choose r modulo prime m
+    if r < 0 or r > n: return 0
+    num = den = 1
+    for i in range(r):
+        num = num * (n - i) % m
+        den = den * (i + 1) % m
+    return num * pow_mod(den, m - 2, m) % m   # divide via the inverse
+print(pow_mod(2, 100), ncr(10, 3), pow(2, 100, MOD))   # built-in 3-arg pow agrees
+</pre>
+<h2>Overflow and precision</h2>
+<div class="note pit"><ul><li>In C++ \(10^9\times10^9\) overflows 32-bit and nearly overflows 64-bit unless reduced first: use <code>long long</code> and reduce mod after each multiplication.</li><li>JavaScript numbers are doubles: integers are exact only up to \(2^{53}\approx9\times10^{15}\); for modular products use <code>BigInt</code>.</li><li>Floating-point equality: compare with a tolerance. \(0.1+0.2\ne0.3\).</li></ul></div>
+<fig data-w="floatbits">Select "0.1 + 0.2" and read the exact stored value. A double has 52 mantissa bits, so neighbouring doubles near 1e16 are 2 apart and 16777217 cannot be stored exactly in a 32-bit float.</fig>
+<h2>Useful facts</h2>
+<ul><li>The sum of divisors, number of divisors and totient all follow from the prime factorisation.</li><li>\(n!\) has \(\sum\lfloor n/5^k\rfloor\) trailing zeros.</li><li>Random shuffling: Fisher–Yates is uniform; sorting with a random comparator is not.</li></ul>
+<h2>Practise</h2>
+<p><a href="#/lab/count-primes">Count primes</a> · <a href="#/lab/pow-mod">Power mod</a> · <a href="#/lab/ncr-mod">nCr mod p</a> · <a href="#/lab/fisher-yates">Fisher–Yates shuffle</a></p>

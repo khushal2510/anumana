@@ -1,0 +1,52 @@
+<!--meta {"title":"Pattern: two pointers","summary":"Walk inward from both ends, or chase one pointer with another, to replace a nested loop with a single pass.","level":"Pattern","kw":"two pointers sorted array pair sum three sum container water palindrome trapping rain"}-->
+<h2>Recognise it</h2>
+<p>The input is <b>sorted</b> (or can be sorted), and the question is about a pair, triple or palindrome-like structure. The brute force tries all pairs in \(O(n^2)\). Because the array is ordered, each comparison tells you which pointer to move, so you can discard a whole row of pairs at once.</p>
+<h2>Why it works: the discarding argument</h2>
+<p>Suppose you want a pair with sum equal to a target in a sorted array, with pointers \(l=0\) and \(r=n-1\). If \(a[l]+a[r]\) is too big, then \(a[r]\) is too large to pair with <em>any</em> element at or after \(l\) (they are all \(\ge a[l]\)), so \(r\) can be dropped safely. If too small, \(a[l]\) is useless and \(l\) moves up. Each step removes one candidate: \(O(n)\) total. Step through it and read the message for each move.</p>
+<step data-v="twoptr">Try the "No pair" preset to see the pointers cross. Change the target and predict which pointer moves before you press Step.</step>
+<h2>Template: opposite ends</h2>
+<pre data-lang="python" data-run>
+def two_sum_sorted(a, target):
+    l, r = 0, len(a) - 1
+    while l < r:
+        s = a[l] + a[r]
+        if s == target: return [l, r]
+        if s < target:  l += 1
+        else:           r -= 1
+    return []
+print(two_sum_sorted([1, 3, 4, 6, 8, 11], 10))   # [2, 3]
+</pre>
+<h2>Template: fix one, scan two (3Sum)</h2>
+<p>Sort, fix \(a[i]\), and run two pointers on the rest for \(-a[i]\). Skip duplicates so each triple appears once. \(O(n^2)\), better than the \(O(n^3)\) brute force.</p>
+<pre data-lang="python" data-run>
+def three_sum(a):
+    a.sort(); out = []
+    for i in range(len(a) - 2):
+        if i and a[i] == a[i-1]: continue          # skip duplicate first element
+        l, r = i + 1, len(a) - 1
+        while l < r:
+            s = a[i] + a[l] + a[r]
+            if s < 0: l += 1
+            elif s > 0: r -= 1
+            else:
+                out.append([a[i], a[l], a[r]]); l += 1; r -= 1
+                while l < r and a[l] == a[l-1]: l += 1
+    return out
+print(three_sum([-1, 0, 1, 2, -1, -4]))
+</pre>
+<h2>Template: same direction (read and write pointers)</h2>
+<p>For in-place filtering, <code>write</code> marks where the next kept element goes while <code>read</code> scans.</p>
+<pre data-lang="python" data-run>
+def remove_dups_sorted(a):
+    w = 0
+    for r in range(len(a)):
+        if w == 0 or a[r] != a[w-1]:
+            a[w] = a[r]; w += 1
+    return w, a[:w]
+print(remove_dups_sorted([1, 1, 2, 2, 2, 3]))
+</pre>
+<h2>Other shapes</h2>
+<ul><li><b>Palindrome check:</b> compare from both ends inward, skipping non-alphanumerics.</li><li><b>Container with most water:</b> area is limited by the shorter wall, so move the shorter pointer inward; moving the taller cannot help.</li><li><b>Trapping rain water:</b> water at a bar is limited by the smaller of the max-left and max-right; two pointers with running maxima do it in \(O(1)\) space.</li></ul>
+<div class="note pit"><b>Pitfalls</b><ul><li>Forgetting that the array must be sorted. If you sort, you lose original indices unless you keep them.</li><li>Off-by-one on <code>l &lt; r</code> vs <code>l &lt;= r</code>: a pair needs two distinct elements.</li><li>Duplicate handling in k-sum problems.</li></ul></div>
+<h2>Practise</h2>
+<p><a href="#/lab/two-sum-sorted">Two Sum II</a> · <a href="#/lab/valid-palindrome">Valid palindrome</a> · <a href="#/lab/container-most-water">Container with most water</a> · <a href="#/lab/three-sum">3Sum</a> · <a href="#/lab/trapping-rain-water">Trapping rain water</a></p>

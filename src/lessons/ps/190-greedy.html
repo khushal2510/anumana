@@ -1,0 +1,40 @@
+<!--meta {"title":"Pattern: greedy algorithms","summary":"Make the locally best choice and never look back, but only when you can prove it is safe. Exchange arguments and classic examples.","level":"Pattern","kw":"greedy exchange argument interval scheduling jump game gas station huffman proof"}-->
+<h2>Recognise it, and be suspicious</h2>
+<p>A greedy algorithm repeatedly takes the choice that looks best right now. It is fast (often one sort and one scan) but only correct when the problem has the <b>greedy-choice property</b>: some optimal solution contains the greedy choice. If you cannot argue why, test it against a brute force on small inputs. Coin change with {1, 3, 4} is the standard counterexample.</p>
+<h2>Proof by exchange argument</h2>
+<p>Take any optimal solution. Show that if it does not use the greedy choice, you can swap that choice in without making it worse. Example, <b>interval scheduling</b> (maximum number of non-overlapping intervals): sort by <em>end</em> time, take the first interval, then each next interval that starts after the last chosen end. Why end time? The interval that ends earliest leaves the most room; any optimal schedule's first interval can be swapped for it without creating a conflict.</p>
+<pre data-lang="python" data-run>
+def max_non_overlapping(iv):
+    iv.sort(key=lambda x: x[1]); end = float("-inf"); n = 0
+    for s, e in iv:
+        if s >= end: n += 1; end = e
+    return n
+print(max_non_overlapping([[1, 3], [2, 4], [3, 5], [0, 6], [5, 7]]))   # 3
+</pre>
+<h2>Jump game: track the reachable frontier</h2>
+<pre data-lang="python" data-run>
+def can_jump(a):
+    far = 0
+    for i, x in enumerate(a):
+        if i > far: return False
+        far = max(far, i + x)
+    return True
+print(can_jump([2, 3, 1, 1, 4]), can_jump([3, 2, 1, 0, 4]))   # True False
+</pre>
+<h2>Gas station: a prefix-sum insight</h2>
+<p>If total gas is at least total cost a circuit exists. The start is the point after which the running balance never goes negative: when the tank goes negative at station \(i\), no start from before \(i\) works, so restart at \(i+1\).</p>
+<pre data-lang="python" data-run>
+def can_complete(gas, cost):
+    if sum(gas) < sum(cost): return -1
+    tank = start = 0
+    for i in range(len(gas)):
+        tank += gas[i] - cost[i]
+        if tank < 0: start, tank = i + 1, 0
+    return start
+print(can_complete([1, 2, 3, 4, 5], [3, 4, 5, 1, 2]))   # 3
+</pre>
+<h2>Greedy versus DP</h2>
+<div class="tblw"><table><tr><th>Greedy</th><th>DP</th></tr><tr><td>One choice per step, never revisited</td><td>Considers all choices, keeps the best per subproblem</td></tr><tr><td>Needs a proof</td><td>Correct by construction, if the state is right</td></tr><tr><td>Usually \(O(n\log n)\) from a sort</td><td>Usually polynomial in states</td></tr></table></div>
+<p>Other classics: Huffman coding (always merge the two lightest trees, with a heap), Kruskal's and Prim's minimum spanning trees, task scheduling with deadlines, fractional knapsack.</p>
+<h2>Practise</h2>
+<p><a href="#/lab/max-non-overlapping">Non-overlapping intervals</a> · <a href="#/lab/jump-game">Jump game</a> · <a href="#/lab/gas-station">Gas station</a></p>

@@ -1,0 +1,23 @@
+<!--meta {"title": "Regression and regularisation", "summary": "Model \\(y=X\\beta+\\varepsilon\\). OLS minimises squared error and gives \\(\\hat\\beta=(X^\\top X)^{-1}X^\\top y\\).", "level": "Core", "kw": "ols ridge lasso gauss markov multicollinearity r squared"}-->
+<p>Model \(y=X\beta+\varepsilon\). OLS minimises squared error and gives \(\hat\beta=(X^\top X)^{-1}X^\top y\).</p>
+<ul>
+<li><b>Gauss-Markov</b>: if errors have zero mean, constant variance and no correlation, OLS is the best linear unbiased estimator (BLUE). Normality is only needed for exact small sample inference.</li>
+<li><b>Sampling variance</b>: \(\mathrm{Var}(\hat\beta)=\sigma^2(X^\top X)^{-1}\). Collinear features make \(X^\top X\) nearly singular and the variance explodes.</li>
+<li><b>Ridge</b> adds \(\lambda\|\beta\|_2^2\): \(\hat\beta=(X^\top X+\lambda I)^{-1}X^\top y\). Shrinks coefficients and always invertible. Equivalent to a Gaussian prior on \(\beta\).</li>
+<li><b>Lasso</b> adds \(\lambda\|\beta\|_1\), which sets some coefficients exactly to zero. Equivalent to a Laplace prior.</li>
+<li><b>R²</b> never falls when you add features. Judge a model on held out data.</li>
+<li><b>Violations</b>: heteroskedasticity (use robust errors), autocorrelation (use Newey-West), omitted variables (bias), look-ahead (fatal).</li>
+</ul>
+<pre data-lang="python" data-run>import numpy as np
+rng = np.random.default_rng(3)
+n, p = 200, 5
+X = rng.normal(size=(n, p)); beta = np.array([1.5, -2, 0, 0, .5])
+y = X @ beta + rng.normal(0, 1, n)
+
+ols   = np.linalg.solve(X.T @ X, X.T @ y)
+lam   = 10.0
+ridge = np.linalg.solve(X.T @ X + lam * np.eye(p), X.T @ y)
+print("OLS  :", ols.round(2))
+print("Ridge:", ridge.round(2))     # shrunk toward zero</pre>
+<div class="note int"><b>Interview question</b><p>Why does adding a tiny ridge term help when two features are nearly identical? Because the eigenvalues of \(X^\top X\) along the collinear direction are close to zero and the inverse blows them up. Adding \(\lambda\) lifts every eigenvalue by \(\lambda\).</p></div>
+<p><a class="btn sm" href="#/sims/overfit">Open the overfitting lab</a></p>

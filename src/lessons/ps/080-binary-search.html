@@ -1,0 +1,51 @@
+<!--meta {"title":"Pattern: binary search","summary":"Halve the search space each step. Search sorted arrays, find boundaries, and search on the answer itself for monotone yes/no questions.","level":"Pattern","kw":"binary search lower bound sorted rotated answer space monotone sqrt ship capacity median"}-->
+<h2>Recognise it</h2>
+<p>Two situations. (1) The data is <b>sorted</b> and you want a value or a boundary. (2) You are asked for the <b>minimum (or maximum) value such that some condition holds</b>, and the condition is monotone: false, false, false, true, true, true. In case (2) the "array" is the set of possible answers, and you never build it.</p>
+<step data-v="bsearch">Search for a value that is missing and see lo and hi cross. Then pick the lower-bound mode and a target with duplicates.</step>
+<h2>The one template to memorise</h2>
+<p>Find the first index where a monotone predicate becomes true. Keep the invariant "answer lies in \([lo, hi]\)", shrink until one candidate remains. Avoiding off-by-one errors is about choosing one convention and sticking to it.</p>
+<pre data-lang="python" data-run>
+def first_true(lo, hi, ok):
+    """Smallest x in [lo, hi] with ok(x) True; ok must be monotone F..F T..T.
+       Returns hi + 1 if none."""
+    hi += 1
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if ok(mid): hi = mid
+        else:       lo = mid + 1
+    return lo
+
+a = [1, 3, 3, 5, 8]
+print(first_true(0, len(a) - 1, lambda i: a[i] >= 3))    # lower bound -> 1
+print(first_true(0, len(a) - 1, lambda i: a[i] > 3))     # upper bound -> 3
+</pre>
+<p>Compute the midpoint as <code>lo + (hi - lo) // 2</code> in languages with fixed-width integers to avoid overflow; Python and JavaScript doubles are fine for interview sizes.</p>
+<h2>Searching on the answer</h2>
+<p>"Minimum ship capacity to deliver all packages in \(D\) days", "smallest speed to eat all bananas in \(h\) hours", "largest minimum distance between \(k\) cows". Write a function <code>feasible(x)</code> by greedy simulation; the smallest feasible \(x\) is the answer. Each check costs \(O(n)\), total \(O(n\log \text{range})\).</p>
+<step data-v="bsans">Change the days limit: the feasibility flag flips exactly once as capacity grows, and the search homes in on that boundary.</step>
+<pre data-lang="python" data-run>
+def ship_within_days(w, days):
+    def feasible(cap):
+        d, load = 1, 0
+        for x in w:
+            if load + x > cap: d += 1; load = 0
+            load += x
+        return d <= days
+    return first_true(max(w), sum(w), feasible)
+
+def first_true(lo, hi, ok):
+    hi += 1
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if ok(mid): hi = mid
+        else: lo = mid + 1
+    return lo
+print(ship_within_days([1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 5))   # 15
+</pre>
+<h2>Real-valued search</h2>
+<p>For continuous answers (implied volatility, a square root) loop a fixed number of iterations (say 60) instead of testing equality, or until \(hi-lo<\varepsilon\). Implied volatility by bisection works because option price is monotone increasing in volatility.</p>
+<h2>Rotated sorted array</h2>
+<p>At each step one half is sorted. Check whether the target lies in the sorted half; if so go there, otherwise the other half. Duplicates can break the \(O(\log n)\) guarantee (the halves become ambiguous).</p>
+<div class="note pit"><b>Pitfalls</b><ul><li>Infinite loops from <code>lo = mid</code> with floor division. Use <code>lo = mid + 1</code>, or round up the midpoint.</li><li>Predicate not monotone. Test it on small examples first.</li><li>Wrong search bounds: the lower bound must be a value that could be the answer, the upper bound one that surely is feasible.</li></ul></div>
+<h2>Practise</h2>
+<p><a href="#/lab/lower-bound">Lower bound</a> · <a href="#/lab/isqrt">Integer square root</a> · <a href="#/lab/search-rotated">Search in rotated array</a> · <a href="#/lab/ship-capacity">Ship capacity</a> · <a href="#/lab/implied-vol">Implied volatility</a> · <a href="#/lab/median-two-sorted">Median of two sorted arrays</a></p>

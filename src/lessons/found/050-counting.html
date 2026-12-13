@@ -1,0 +1,20 @@
+<!--meta {"title":"Counting: permutations, combinations and the binomial","summary":"The product rule, factorials, choosing, Pascal's triangle and the stars-and-bars trick.","level":"Basics","kw":"counting permutations combinations binomial pascal stars and bars factorial"}-->
+<p>Most probability problems with equally likely outcomes reduce to counting: \(P(A)=\dfrac{\#\text{favourable}}{\#\text{total}}\). Careless counting is the single biggest source of wrong answers, so build the habit of asking <em>does order matter?</em> and <em>can items repeat?</em></p>
+<h2>The product rule</h2>
+<p>If a task has stages with \(m\) and \(n\) choices, the whole task has \(mn\) outcomes. A PIN of 4 digits: \(10^4\). Four distinct letters from 26 in order: \(26\cdot25\cdot24\cdot23\).</p>
+<h2>Permutations: order matters</h2>
+<p>Arranging \(n\) distinct items: \(n!=n(n-1)\cdots1\). Arranging \(k\) of them: \(\dfrac{n!}{(n-k)!}\). With repeated items divide out the swaps: the letters of MISSISSIPPI can be arranged in \(\dfrac{11!}{4!\,4!\,2!}=34{,}650\) ways.</p>
+<h2>Combinations: order does not matter</h2>
+<p>Choosing \(k\) from \(n\): \(\dbinom nk=\dfrac{n!}{k!(n-k)!}\). Think "arrange all, then divide by the \(k!\) orders and \((n-k)!\) orders that are the same selection". Symmetry: \(\binom nk=\binom n{n-k}\). Pascal's rule \(\binom nk=\binom{n-1}{k-1}+\binom{n-1}k\) says: item \(n\) is either chosen or not.</p>
+<fig data-w="pascal">Click any entry. It equals the sum of the two green entries above it. Each row sums to a power of 2, because choosing a subset means deciding yes or no for each of n items.</fig>
+<h2>The binomial theorem and the binomial distribution</h2>
+<p>\((a+b)^n=\sum_k\binom nk a^kb^{n-k}\). Put \(a=p\), \(b=1-p\): the chance of exactly \(k\) successes in \(n\) independent trials is \(\binom nk p^k(1-p)^{n-k}\). The \(\binom nk\) counts <em>which</em> trials succeed.</p>
+<h2>Stars and bars</h2>
+<p>How many ways to split \(n\) identical items into \(k\) groups (groups can be empty)? Line up \(n\) stars and insert \(k-1\) bars: \(\dbinom{n+k-1}{k-1}\). Ten identical lots among 3 accounts: \(\binom{12}2=66\).</p>
+<h2>Complement and symmetry</h2>
+<p>When "at least one" appears, count the opposite. The chance of at least one six in four rolls is \(1-(5/6)^4\approx0.518\). When a problem has symmetry, use it: among 10 people, the probability that A sits before B in a random line-up is exactly \(1/2\), no counting needed.</p>
+<div class="note pit"><b>Classic traps</b><ul><li>Treating identical items as distinct, or the reverse. The two-dice outcomes (1,2) and (2,1) are separate, equally likely cases, but "a 1 and a 2" is two of the 36.</li><li>Double counting in "at least" problems. Prefer the complement or inclusion–exclusion: \(|A\cup B|=|A|+|B|-|A\cap B|\).</li></ul></div>
+<h2>Check yourself</h2>
+<details class="check"><summary>1. Five-card poker hands with exactly one pair?</summary><p>Choose the pair rank (13), its two suits \(\binom42\), three other distinct ranks \(\binom{12}3\), a suit for each (\(4^3\)): \(13\cdot6\cdot220\cdot64=1{,}098{,}240\) of \(\binom{52}5=2{,}598{,}960\), about 42%.</p></details>
+<details class="check"><summary>2. Paths from (0,0) to (4,3) moving right or up?</summary><p>Choose which 3 of 7 moves are up: \(\binom73=35\).</p></details>
+<details class="check"><summary>3. Probability a random 3-digit number has all different digits?</summary><p>\(\frac{9\cdot9\cdot8}{9\cdot10\cdot10}=0.72\).</p></details>

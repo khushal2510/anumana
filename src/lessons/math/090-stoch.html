@@ -1,0 +1,20 @@
+<!--meta {"title": "Martingales, Brownian motion and Ito calculus", "summary": "Let \\(dS=\\mu S\\,dt+\\sigma S\\,dW\\). Apply Ito to \\(f=\\ln S\\): \\(d\\ln S=\\dfrac{dS}{S}-\\dfrac12\\dfrac{(dS)^2}{S^2}=\\mu\\,dt+\\sigma\\,dW-\\tfrac12\\sigma^2dt\\). So…", "level": "Advanced", "kw": "martingale brownian motion ito lemma gbm stopping time optional stopping quadratic variation"}-->
+<ul>
+<li><b>Martingale</b>: \(E[M_{n+1}\mid\mathcal F_n]=M_n\). A fair game. Prices discounted at the risk-free rate are martingales under the risk-neutral measure.</li>
+<li><b>Optional stopping</b>: under suitable conditions \(E[M_\tau]=E[M_0]\). This is how gambler's ruin and many puzzles are solved in one line.</li>
+<li><b>Brownian motion</b> \(W_t\): starts at 0, independent increments, \(W_t-W_s\sim N(0,t-s)\), continuous paths. Nowhere differentiable.</li>
+<li><b>Quadratic variation</b>: \((dW)^2=dt\). This one rule is why Ito calculus differs from ordinary calculus.</li>
+<li><b>Ito's lemma</b>: for \(dX=a\,dt+b\,dW\), \(df(X)=f'dX+\tfrac12f''b^2dt\).</li>
+</ul>
+<div class="note"><b>Derive geometric Brownian motion</b><p>Let \(dS=\mu S\,dt+\sigma S\,dW\). Apply Ito to \(f=\ln S\): \(d\ln S=\dfrac{dS}{S}-\dfrac12\dfrac{(dS)^2}{S^2}=\mu\,dt+\sigma\,dW-\tfrac12\sigma^2dt\). So \(S_T=S_0\exp\big((\mu-\tfrac12\sigma^2)T+\sigma W_T\big)\). The \(-\tfrac12\sigma^2\) term is the volatility drag: the median grows slower than the mean.</p></div>
+<div class="note int"><b>Useful martingales</b><p>\(W_t\), \(W_t^2-t\), and \(\exp(\sigma W_t-\tfrac12\sigma^2t)\) are all martingales. Use \(W_t^2-t\) with optional stopping to show the expected exit time of Brownian motion from \((-a,a)\) is \(a^2\).</p></div>
+<pre data-lang="python" data-run>import numpy as np
+rng = np.random.default_rng(4)
+S0, mu, sigma, T, n, paths = 100, 0.08, 0.2, 1.0, 252, 10_000
+dt = T / n
+z = rng.standard_normal((paths, n))
+logret = (mu - .5 * sigma**2) * dt + sigma * np.sqrt(dt) * z
+S = S0 * np.exp(np.cumsum(logret, 1))
+print("mean S_T :", S[:, -1].mean().round(2), " theory:", round(S0*np.exp(mu*T), 2))
+print("median   :", np.median(S[:, -1]).round(2), " theory:", round(S0*np.exp((mu-.5*sigma**2)*T), 2))</pre>
+<p><a class="btn sm" href="#/sims/gbm">Open the GBM simulator</a></p>

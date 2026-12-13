@@ -1,0 +1,50 @@
+<!--meta {"title":"Pattern: linked lists and fast/slow pointers","summary":"Floyd's cycle detection, finding the middle, and the pointer manipulations behind reversal and merging.","level":"Pattern","kw":"linked list fast slow pointer floyd cycle detection reverse middle duplicate number"}-->
+<h2>Recognise it</h2>
+<p>A linked list gives you only the head and a <code>next</code> pointer: no indexing, no length. Problems about the middle, the \(k\)-th from the end, cycles, or in-place reversal call for pointers that move at different speeds or lag behind each other. The same idea detects cycles in any sequence defined by a function \(x\mapsto f(x)\), such as "find the duplicate in an array of \(n+1\) numbers from \(1..n\)".</p>
+<h2>Floyd's cycle detection</h2>
+<p>Move <code>slow</code> one step and <code>fast</code> two. If there is a cycle, fast laps slow and they meet inside it; if not, fast hits the end. To find where the cycle starts, reset one pointer to the head and move both one step at a time: they meet at the cycle entrance. (If the tail before the cycle has length \(a\), the cycle length is \(c\), and they first meet \(b\) steps into the cycle, then \(2(a+b)=a+b+kc\) gives \(a=kc-b\): walking \(a\) more steps from the meeting point lands back on the entrance.)</p>
+<step data-v="fastslow">Use the presets. In "Cycle at 3" the pointers meet, then the second phase brings slow and fast together exactly at node 3.</step>
+<pre data-lang="python" data-run>
+class Node:
+    def __init__(self, v, nxt=None): self.v, self.next = v, nxt
+
+def cycle_start(head):
+    s = f = head
+    while f and f.next:
+        s, f = s.next, f.next.next
+        if s is f:
+            s = head
+            while s is not f: s, f = s.next, f.next
+            return s
+    return None
+
+nodes = [Node(i) for i in range(6)]
+for a, b in zip(nodes, nodes[1:]): a.next = b
+nodes[-1].next = nodes[2]                      # cycle back to node 2
+print(cycle_start(nodes[0]).v)                 # 2
+</pre>
+<h2>Finding the middle and the \(k\)-th from the end</h2>
+<p>When fast reaches the end, slow is at the middle. For the \(k\)-th from the end, advance one pointer \(k\) steps first, then move both until the lead reaches the end.</p>
+<h2>Reversal and the dummy node</h2>
+<pre data-lang="python" data-run>
+def reverse(head):
+    prev = None
+    while head:
+        nxt = head.next      # save before overwriting
+        head.next = prev
+        prev, head = head, nxt
+    return prev
+
+class Node:
+    def __init__(self, v, nxt=None): self.v, self.next = v, nxt
+h = Node(1, Node(2, Node(3)))
+r = reverse(h); out = []
+while r: out.append(r.v); r = r.next
+print(out)   # [3, 2, 1]
+</pre>
+<p>A <b>dummy head</b> node in front removes special cases when the head itself may change (merging two lists, deleting nodes). Return <code>dummy.next</code>.</p>
+<h2>Duplicate number without extra space</h2>
+<p>Treat <code>i → a[i]</code> as a linked list. Since values lie in \(1..n\) and there are \(n+1\) entries, some value repeats, creating a cycle whose entrance is the duplicate. Floyd finds it in \(O(n)\) time and \(O(1)\) space.</p>
+<div class="note pit"><b>Pitfalls</b><ul><li>Check <code>fast and fast.next</code> in that order to avoid null dereference.</li><li>Save <code>next</code> before rewiring.</li><li>Draw three nodes and trace pointers by hand; most linked-list bugs show up immediately.</li></ul></div>
+<h2>Practise</h2>
+<p><a href="#/lab/cycle-start">Linked list cycle start</a> · <a href="#/lab/find-duplicate">Find the duplicate number</a> · and implement <a href="#/lab/lru-cache">LRU cache</a> (hash map plus doubly linked list).</p>

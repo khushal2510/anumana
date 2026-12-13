@@ -1,0 +1,27 @@
+<!--meta {"title": "Trees, forests and gradient boosting", "summary": "", "level": "Core", "kw": "decision tree random forest gradient boosting xgboost lightgbm bagging tabular"}-->
+<ul>
+<li><b>Decision tree</b>: greedy recursive splits that most reduce impurity (Gini or entropy) or squared error. High variance on its own.</li>
+<li><b>Random forest</b>: many trees on bootstrap samples and random feature subsets, then average. Bagging cuts variance.</li>
+<li><b>Gradient boosting</b>: add small trees one at a time, each fitted to the negative gradient (the residuals for squared loss) of the current ensemble. Cuts bias. XGBoost and LightGBM are the standard tools.</li>
+<li>Key knobs: learning rate (small), number of trees (early stopping), depth (shallow), subsampling, L2 on leaf weights.</li>
+<li>Boosted trees remain hard to beat on tabular data, so they are common in finance for cross sectional signals.</li>
+</ul>
+<pre data-lang="python" data-run>import numpy as np
+# Gradient boosting for squared loss from scratch, using depth-1 trees (stumps)
+def fit_stump(X, r):
+    best = (np.inf, None)
+    for j in range(X.shape[1]):
+        for t in np.quantile(X[:, j], np.linspace(.05, .95, 19)):
+            L, R = r[X[:, j] &lt;= t], r[X[:, j] &gt; t]
+            err = ((L - L.mean())**2).sum() + ((R - R.mean())**2).sum()
+            if err &lt; best[0]: best = (err, (j, t, L.mean(), R.mean()))
+    return best[1]
+def stump_pred(s, X): j, t, a, b = s; return np.where(X[:, j] &lt;= t, a, b)
+
+rng = np.random.default_rng(0)
+X = rng.normal(size=(500, 3)); y = np.sin(X[:, 0]) + .5 * X[:, 1]**2 + rng.normal(0, .1, 500)
+pred, stumps, lr = np.full(500, y.mean()), [], 0.2
+for _ in range(100):
+    s = fit_stump(X, y - pred)            # fit the residuals = negative gradient
+    stumps.append(s); pred += lr * stump_pred(s, X)
+print("train MSE:", ((y - pred)**2).mean().round(4))</pre>

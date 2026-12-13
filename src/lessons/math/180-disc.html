@@ -1,0 +1,25 @@
+<!--meta {"title": "Discrete maths, combinatorics and number theory", "summary": "Work mod 100. \\(7^4=2401\\equiv1\\pmod{100}\\). \\(2026=4\\cdot506+2\\), so \\(7^{2026}\\equiv7^2=49\\). Answer 49. Spotting a short cycle replaces a huge power with a tiny one.", "level": "Tier one", "kw": "modular arithmetic pigeonhole parity invariant catalan ballot induction gcd prime sieve combinatorics counting"}-->
+<ul>
+<li><b>Modular arithmetic</b>: \(a\equiv b\pmod m\). Fermat: \(a^{p-1}\equiv1\pmod p\) for prime \(p\nmid a\). Last digits of powers cycle, so reduce the exponent.</li>
+<li><b>GCD and Euclid</b>: \(\gcd(a,b)=\gcd(b,a\bmod b)\). Two random integers are coprime with probability \(6/\pi^2\approx0.608\).</li>
+<li><b>Pigeonhole, parity and invariants</b>: find a quantity that never changes under the allowed moves to prove something impossible.</li>
+<li><b>Catalan numbers</b> \(C_n=\dfrac1{n+1}\dbinom{2n}n\) count balanced parenthesisations, monotone lattice paths staying below the diagonal, and binary trees with \(n\) nodes.</li>
+<li><b>Ballot theorem</b>: if candidate A gets \(a\) votes and B gets \(b\lt a\), the probability A is strictly ahead throughout the count is \(\dfrac{a-b}{a+b}\). Reflection proves it.</li>
+<li><b>Double counting</b>: count the same set two ways. Handshake lemma: the sum of degrees equals twice the edges.</li>
+<li><b>Induction and invariants</b> prove loop correctness, which interviewers expect you to articulate for your own code.</li>
+<li><b>Sieve of Eratosthenes</b> lists primes up to \(n\) in \(O(n\log\log n)\). Trial division up to \(\sqrt n\) tests one number.</li>
+</ul>
+<div class="note ex"><b>Worked example: last two digits of \(7^{2026}\)</b><p>Work mod 100. \(7^4=2401\equiv1\pmod{100}\). \(2026=4\cdot506+2\), so \(7^{2026}\equiv7^2=49\). Answer 49. Spotting a short cycle replaces a huge power with a tiny one.</p></div>
+<pre data-lang="python" data-run>def sieve(n):
+    is_p = bytearray([1]) * (n + 1); is_p[:2] = b"\x00\x00"
+    for i in range(2, int(n**0.5) + 1):
+        if is_p[i]: is_p[i*i::i] = bytearray(len(is_p[i*i::i]))
+    return [i for i, v in enumerate(is_p) if v]
+
+def pow_mod(a, e, m):                    # fast exponentiation, O(log e)
+    r = 1; a %= m
+    while e:
+        if e &amp; 1: r = r * a % m
+        a = a * a % m; e &gt;&gt;= 1
+    return r
+print(pow_mod(7, 2026, 100), len(sieve(10**6)))      # 49, 78498</pre>

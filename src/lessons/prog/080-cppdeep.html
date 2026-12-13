@@ -1,0 +1,63 @@
+<!--meta {"title": "C++ deep dive: language rules that matter for speed", "summary": "", "level": "QD tier one", "kw": "crtp static polymorphism move semantics rvalue forwarding undefined behaviour constexpr branchless fixed point variant string_view pmr inline lto pgo compiler flags"}-->
+<div class="two"><div>
+<h3>Know these cold</h3>
+<ul>
+<li><b>Value categories</b>: lvalue (has identity, can be addressed), prvalue (a temporary), xvalue (an expiring object, what <code>std::move</code> produces). <code>std::move</code> only casts. The move constructor does the work.</li>
+<li><b>Moved-from objects</b> stay valid but unspecified. Destroy or assign to them. Do not read from them.</li>
+<li><b>Forwarding references</b> <code>T&amp;&amp;</code> in a deduced context plus <code>std::forward&lt;T&gt;</code> preserve the argument's category.</li>
+<li><b>Rule of zero or five</b>: either define none of the special members, or define all five.</li>
+<li><b>Copy elision</b>: guaranteed for prvalues since C++17. Do not write <code>return std::move(local)</code>, it blocks the optimisation.</li>
+<li><b>Undefined behaviour</b>: signed overflow, out-of-bounds, null dereference, data races, strict aliasing violations, reading uninitialised memory, use after free. The compiler may assume UB never happens and delete your check.</li>
+<li><b>Exceptions</b> are fine on cold paths. On the hot path most shops avoid them or compile with <code>-fno-exceptions</code> and return status codes.</li>
+</ul></div><div>
+<h3>Speed idioms</h3>
+<ul>
+<li><b>Static polymorphism</b> (templates, CRTP) lets the compiler inline. A virtual call costs an indirect branch and blocks inlining.</li>
+<li><b>Fixed-point prices</b>: store prices as integer ticks. Floating point equality is fragile and tick arithmetic is exact.</li>
+<li><b>Avoid allocation</b>: <code>reserve</code>, pools, <code>std::pmr</code> arenas, small-buffer types, <code>std::string_view</code> instead of copies.</li>
+<li><b>Branchless code</b>: turn <code>if</code> into arithmetic or conditional moves when the branch is unpredictable.</li>
+<li><b>Layout</b>: hot fields together, pack with <code>alignas</code> and avoid padding. Struct of arrays for scans.</li>
+<li><b>Build flags</b>: <code>-O3 -march=native</code>, link time optimisation (LTO), profile guided optimisation (PGO). Always benchmark the real build.</li>
+<li><b>Measure</b>: <code>perf stat</code>, <code>perf record</code>, cycle counters (<code>rdtsc</code>), Google Benchmark. Prevent dead code elimination.</li>
+</ul></div></div>
+<pre data-lang="cpp">#include &lt;cstdint&gt;
+#include &lt;variant&gt;
+#include &lt;cstdio&gt;
+
+// 1) CRTP: static dispatch, so on_tick() can be inlined into the loop
+template &lt;class Derived&gt;
+struct StrategyBase {
+    void on_tick(int64_t px_ticks) { static_cast&lt;Derived*&gt;(this)-&gt;on_tick_impl(px_ticks); }
+};
+struct MeanRevert : StrategyBase&lt;MeanRevert&gt; {
+    int64_t ema = 0; int64_t orders = 0;
+    void on_tick_impl(int64_t px) {
+        ema += (px - ema) / 16;                       // integer EMA, alpha = 1/16
+        if (px - ema &gt; 5) ++orders;                   // illustrative signal
+    }
+};
+
+// 2) Branchless clamp and min: avoids a mispredicted branch on random data
+inline int64_t clamp_bl(int64_t x, int64_t lo, int64_t hi) {
+    x = x &lt; lo ? lo : x;                              // compilers emit cmov
+    return x &gt; hi ? hi : x;
+}
+
+// 3) Price as integer ticks, tick = 1/100 of a currency unit
+struct Px { int64_t ticks; };
+constexpr Px from_double(double p) { return Px{static_cast&lt;int64_t&gt;(p * 100.0 + (p &gt;= 0 ? 0.5 : -0.5))}; }
+
+// 4) Closed set of messages without virtual functions
+struct Add { uint64_t id; Px px; uint32_t qty; };
+struct Cancel { uint64_t id; };
+using Msg = std::variant&lt;Add, Cancel&gt;;
+struct Handler {
+    void operator()(const Add&amp; a) const { std::printf("add %llu @ %lld\n", (unsigned long long)a.id, (long long)a.px.ticks); }
+    void operator()(const Cancel&amp; c) const { std::printf("cancel %llu\n", (unsigned long long)c.id); }
+};
+int main() {
+    MeanRevert s; for (int64_t p : {10000, 10010, 9990, 10050}) s.on_tick(p);
+    Msg m = Add{1, from_double(100.25), 10}; std::visit(Handler{}, m);
+    std::printf("%lld %lld\n", (long long)s.orders, (long long)clamp_bl(150, 0, 100));
+}</pre>
+<div class="note"><b>Typical questions</b><ul style="margin:.3em 0 0"><li>What is the output, and what is UB, in a snippet with <code>i++ + ++i</code> or signed overflow?</li><li>Implement <code>unique_ptr</code> or a small vector. Explain exception safety and the move constructor's <code>noexcept</code> (vector uses it to decide between move and copy on reallocation).</li><li>Why is <code>std::vector&lt;bool&gt;</code> special (bit-packed proxy references, not a real container of bool)?</li><li>When is <code>std::unordered_map</code> slower than a sorted <code>std::vector</code> and binary search? (Small sizes, pointer chasing, cache misses, rehashing.)</li><li>What does <code>volatile</code> do? It prevents the compiler from optimising away accesses. It gives no atomicity and no ordering between threads. Use <code>std::atomic</code>.</li></ul></div>

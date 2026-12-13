@@ -1,0 +1,44 @@
+<!--meta {"title": "C++ for low latency", "summary": "Trading systems react in microseconds or less, so developers must understand what the hardware is doing. The aim is predictable latency, not just a fast average.", "level": "QD core", "kw": "c++ cache memory move semantics templates allocation latency vtable branch"}-->
+<p>Trading systems react in microseconds or less, so developers must understand what the hardware is doing. The aim is predictable latency, not just a fast average.</p>
+<div class="two"><div>
+<h3>Language essentials</h3>
+<ul>
+<li>RAII, smart pointers, rule of five, const correctness.</li>
+<li>Move semantics and perfect forwarding, to avoid copies.</li>
+<li>Templates and <code>constexpr</code> to move work to compile time.</li>
+<li>Undefined behaviour: out of bounds, signed overflow, data races, use after free.</li>
+<li>The standard library containers and their complexity and memory layouts.</li>
+</ul></div><div>
+<h3>Performance essentials</h3>
+<ul>
+<li><b>Cache</b>: a cache miss costs on the order of 100 ns, a hit about 1 ns. Contiguous data wins. Prefer <code>std::vector</code> over linked structures.</li>
+<li><b>Allocation</b>: avoid <code>new</code> on the hot path. Preallocate, use pools or arenas.</li>
+<li><b>Branches</b>: mispredictions cost roughly 10 to 20 cycles. Keep hot paths simple and predictable.</li>
+<li><b>False sharing</b>: two threads writing different variables on one 64 byte cache line slow each other. Align with <code>alignas(64)</code>.</li>
+<li><b>Virtual calls</b> block inlining. Use templates (static polymorphism) in the hot path.</li>
+</ul></div></div>
+<pre data-lang="cpp">#include &lt;vector&gt;
+#include &lt;cstdint&gt;
+#include &lt;chrono&gt;
+#include &lt;iostream&gt;
+
+// Array of structs vs struct of arrays: summing one field
+struct AoS { double px; double qty; int64_t id; char pad[40]; };
+struct SoA { std::vector&lt;double&gt; px, qty; std::vector&lt;int64_t&gt; id; };
+
+int main() {
+    constexpr size_t N = 1'000'000;
+    std::vector&lt;AoS&gt; a(N);  SoA s{std::vector&lt;double&gt;(N, 1.0), std::vector&lt;double&gt;(N), std::vector&lt;int64_t&gt;(N)};
+    for (auto&amp; x : a) x.px = 1.0;
+
+    auto t0 = std::chrono::steady_clock::now();
+    double sum1 = 0; for (auto&amp; x : a) sum1 += x.px;          // touches 64 bytes per element
+    auto t1 = std::chrono::steady_clock::now();
+    double sum2 = 0; for (double p : s.px) sum2 += p;          // touches 8 bytes per element
+    auto t2 = std::chrono::steady_clock::now();
+
+    auto us = [](auto d){ return std::chrono::duration_cast&lt;std::chrono::microseconds&gt;(d).count(); };
+    std::cout &lt;&lt; sum1 &lt;&lt; " AoS " &lt;&lt; us(t1 - t0) &lt;&lt; "us, " &lt;&lt; sum2 &lt;&lt; " SoA " &lt;&lt; us(t2 - t1) &lt;&lt; "us\n";
+}
+// Build: g++ -O2 -std=c++17 layout.cpp -o layout &amp;&amp; ./layout</pre>
+<div class="note int"><b>Interview favourites</b><p>What does <code>std::move</code> actually do (a cast to an rvalue reference)? When is a vector reallocated and what happens to iterators? Why can <code>std::map</code> be slower than a sorted <code>std::vector</code> for small \(n\)? What is a data race and how do atomics and memory orders address it?</p></div>

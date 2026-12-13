@@ -1,0 +1,23 @@
+<!--meta {"title": "Backtesting and research engineering", "summary": "Some firms use OCaml (notably Jane Street) or other functional languages, and many use Python plus C++. You do not need to know their stack to apply. Show you learn…", "level": "QR · MLR", "kw": "backtest testing git sql linux software engineering transaction costs vectorised"}-->
+<ul>
+<li><b>Event driven vs vectorised</b>: vectorised is fast to write and fine for daily signals. Event driven mirrors live trading and handles order level logic.</li>
+<li><b>Costs</b>: include fees, spread crossing and market impact. Many paper profits die here.</li>
+<li><b>Data hygiene</b>: survivorship bias, corporate actions, timestamps in the right zone, point-in-time features.</li>
+<li><b>Testing</b>: unit test your signal and PnL code with tiny hand-computed examples. A bug that flatters results is the most dangerous kind.</li>
+<li><b>Tools</b>: git, the Linux shell, SQL joins and window functions, profiling with <code>cProfile</code> and <code>line_profiler</code>.</li>
+</ul>
+<pre data-lang="python" data-run>import numpy as np, pandas as pd
+
+def backtest(price: pd.Series, signal: pd.Series, cost_bps=1.0):
+    """signal in [-1, 1], decided with data up to t, traded from t to t+1."""
+    pos = signal.shift(1).fillna(0)                   # no look-ahead
+    ret = price.pct_change().fillna(0)
+    turnover = pos.diff().abs().fillna(0)
+    pnl = pos * ret - turnover * cost_bps / 1e4       # costs on every position change
+    stats = {
+        "sharpe": pnl.mean() / pnl.std() * np.sqrt(252),
+        "max_dd": (pnl.cumsum() - pnl.cumsum().cummax()).min(),
+        "turnover": turnover.mean(),
+    }
+    return pnl, stats</pre>
+<div class="note int"><b>Language note</b><p>Some firms use OCaml (notably Jane Street) or other functional languages, and many use Python plus C++. You do not need to know their stack to apply. Show you learn languages quickly and write clear code. Learn the basics of functional style (immutability, recursion, pattern matching) if you target a firm known for it.</p></div>

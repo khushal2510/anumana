@@ -1,0 +1,51 @@
+<!--meta {"title":"A method for solving any coding problem","summary":"A repeatable five-step routine, how to recognise patterns, and how to think aloud so the interviewer can help you.","level":"Method","kw":"method approach problem solving interview coding communicate edge cases test"}-->
+<p>Strong candidates are not people who have seen every problem. They are people with a routine that turns an unfamiliar problem into a familiar pattern in about five minutes. This lesson is that routine. The rest of the track is the pattern catalogue it draws on.</p>
+<h2>The five steps</h2>
+<ol>
+<li><b>Restate and clarify.</b> Say the problem back in your own words. Ask about input size, value ranges (negative? duplicates? empty?), what to return when there is no answer, and whether the input may be modified. Two minutes here prevents twenty minutes of wrong work.</li>
+<li><b>Work a small example by hand.</b> Pick an input with 4 to 6 elements, solve it as a human, and notice <em>what you actually did</em>. Your own procedure is usually the algorithm.</li>
+<li><b>State a brute force and its cost.</b> Even if bad, say it: "check all pairs, \(O(n^2)\)". It proves you understand the problem and gives you a baseline to beat.</li>
+<li><b>Find the bottleneck and match a pattern.</b> Where does the brute force repeat work? Repeated lookups suggest a hash map; repeated range sums suggest prefix sums; a sorted structure suggests two pointers or binary search; overlapping subproblems suggest DP. See the table below.</li>
+<li><b>Code it, then test it.</b> Write clean code with meaningful names. Then trace your small example through it, and test the edge cases out loud: empty, one element, all equal, maximum size, negative numbers.</li>
+</ol>
+<h2>Constraints tell you the intended complexity</h2>
+<p>A computer does roughly \(10^8\) simple operations per second in a compiled language (less in Python). Use the input size \(n\) as a clue:</p>
+<div class="tblw"><table><tr><th>n up to</th><th>Intended complexity</th><th>Typical technique</th></tr>
+<tr><td>10 to 20</td><td>\(O(2^n)\), \(O(n!)\)</td><td>Backtracking, bitmask DP</td></tr>
+<tr><td>500</td><td>\(O(n^3)\)</td><td>Triple loops, Floyd–Warshall</td></tr>
+<tr><td>5,000</td><td>\(O(n^2)\)</td><td>2D DP, all pairs</td></tr>
+<tr><td>\(10^5\) to \(10^6\)</td><td>\(O(n\log n)\) or \(O(n)\)</td><td>Sorting, heaps, hashing, two pointers, binary search</td></tr>
+<tr><td>\(10^9\) or more</td><td>\(O(\log n)\) or \(O(1)\)</td><td>Binary search on the answer, math</td></tr></table></div>
+<h2>Signals that point to a pattern</h2>
+<div class="tblw"><table><tr><th>If you see…</th><th>Think…</th></tr>
+<tr><td>"Have I seen this before?", count occurrences, pairs that sum to a target</td><td><a href="#/ps/hashing">Hash map</a></td></tr>
+<tr><td>Sorted array, pair or triple conditions, palindrome</td><td><a href="#/ps/two-pointers">Two pointers</a></td></tr>
+<tr><td>Contiguous subarray or substring with a constraint</td><td><a href="#/ps/sliding-window">Sliding window</a> or <a href="#/ps/prefix-sums">prefix sums</a></td></tr>
+<tr><td>Sorted data, "minimum value such that…", monotone yes/no</td><td><a href="#/ps/binary-search">Binary search</a></td></tr>
+<tr><td>Next greater element, nested structure, matching brackets</td><td><a href="#/ps/stacks">Stack</a></td></tr>
+<tr><td>Top-k, running median, merge k lists, scheduling</td><td><a href="#/ps/heaps">Heap</a></td></tr>
+<tr><td>Ranges that overlap or merge</td><td><a href="#/ps/intervals">Sort + sweep</a></td></tr>
+<tr><td>Grid or network, shortest path, connectivity, ordering with dependencies</td><td><a href="#/ps/graphs">Graph search</a></td></tr>
+<tr><td>"All possible…" subsets, permutations, placements</td><td><a href="#/ps/backtracking">Backtracking</a></td></tr>
+<tr><td>Optimal count or value, choices with overlapping subproblems</td><td><a href="#/ps/dp-1d">Dynamic programming</a></td></tr>
+<tr><td>A local best choice provably stays optimal</td><td><a href="#/ps/greedy">Greedy</a></td></tr></table></div>
+<h2>Talk while you work</h2>
+<div class="note int"><b>What interviewers listen for</b><ul><li>"My first idea is X, which costs Y. I think we can do better because we repeat Z."</li><li>"Let me check an edge case: what if the array is empty?"</li><li>When stuck: "I've tried A and B. I'm wondering whether the sorted order helps." Naming what you tried invites a useful hint.</li><li>After coding: "Let me trace the example: left = 0, right = 5…"</li></ul></div>
+<h2>A worked pass through the routine</h2>
+<p><b>Problem.</b> Given an array and a target, return the indices of two numbers adding to the target.</p>
+<ol><li><i>Clarify:</i> exactly one answer? can I reuse an element? (No.) Sorted? (No.)</li><li><i>Example:</i> [2, 7, 11, 15], target 9. By hand I look at 2 and ask "is 7 somewhere?"</li><li><i>Brute force:</i> all pairs, \(O(n^2)\).</li><li><i>Bottleneck:</i> the repeated search "is the complement present?" A hash map answers in \(O(1)\).</li><li><i>Code:</i></li></ol>
+<pre data-lang="python" data-run>
+def two_sum(nums, target):
+    seen = {}                      # value -> index
+    for i, x in enumerate(nums):
+        if target - x in seen:     # complement already passed
+            return [seen[target - x], i]
+        seen[x] = i                # store after checking (no self-pairing)
+    return []
+
+print(two_sum([2, 7, 11, 15], 9))   # [0, 1]
+print(two_sum([3, 3], 6))           # [0, 1] duplicates handled
+print(two_sum([1, 2], 10))          # [] no answer
+</pre>
+<p>Note the order: check first, then store. Storing first would let an element pair with itself when \(2x=\text{target}\).</p>
+<div class="note"><b>Practise it</b><p>Open <a href="#/lab/two-sum">Two Sum</a> in the code lab and follow the five steps explicitly, writing your clarifying questions as comments first.</p></div>

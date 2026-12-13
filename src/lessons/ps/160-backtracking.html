@@ -1,0 +1,45 @@
+<!--meta {"title":"Pattern: backtracking and recursion","summary":"Explore all candidates by choosing, recursing and undoing. Subsets, permutations, combinations and N-Queens, with pruning.","level":"Pattern","kw":"backtracking recursion subsets permutations combination sum n queens pruning search tree"}-->
+<h2>Recognise it</h2>
+<p>The statement asks for <em>all</em> arrangements, or for the existence of one that satisfies constraints, and the input is small (\(n\lesssim 20\)). The structure is a decision tree: at each level you <b>choose</b> an option, <b>explore</b> recursively, then <b>un-choose</b> (undo) to try the next. Pruning cuts branches that cannot succeed.</p>
+<h2>The template</h2>
+<pre data-lang="python" data-run>
+def subsets(nums):
+    out, cur = [], []
+    def go(i):
+        if i == len(nums):
+            out.append(cur[:]); return        # copy: cur is mutated later
+        go(i + 1)                              # skip nums[i]
+        cur.append(nums[i]); go(i + 1); cur.pop()   # take, then undo
+    go(0); return out
+print(subsets([1, 2, 3]))                      # 8 subsets
+</pre>
+<p>Three recurring shapes: <b>subsets</b> (take or skip each item: \(2^n\) leaves), <b>permutations</b> (choose any unused item for each slot: \(n!\) leaves), <b>combinations</b> (choose items in increasing index order to avoid repeats: \(\binom nk\) leaves).</p>
+<pre data-lang="python" data-run>
+def permutations(nums):
+    out, cur, used = [], [], [False] * len(nums)
+    def go():
+        if len(cur) == len(nums): out.append(cur[:]); return
+        for i, x in enumerate(nums):
+            if used[i]: continue
+            used[i] = True; cur.append(x); go(); cur.pop(); used[i] = False
+    go(); return out
+print(permutations([1, 2, 3]))
+
+def combination_sum(c, target):             # reuse allowed
+    out, cur = [], []
+    def go(start, rem):
+        if rem == 0: out.append(cur[:]); return
+        for i in range(start, len(c)):
+            if c[i] > rem: continue
+            cur.append(c[i]); go(i, rem - c[i]); cur.pop()   # i, not i+1: reuse
+    go(0, target); return out
+print(combination_sum([2, 3, 6, 7], 7))
+</pre>
+<h2>Pruning with N-Queens</h2>
+<p>Place one queen per row; track which columns and diagonals are attacked, and skip a square instantly if attacked. Without pruning the tree has \(n^n\) leaves; with it, only a sliver is visited. Watch dead ends trigger backtracking.</p>
+<step data-v="queens">Change the board size and choose "Count all solutions". For n = 6 there are 4 solutions; for n = 8 there are 92. Read each "Backtrack" message: that is the undo step.</step>
+<h2>Duplicates and ordering</h2>
+<p>To avoid duplicate results from repeated input values, sort first and skip an element equal to the previous one <em>at the same level</em>: <code>if i &gt; start and c[i] == c[i-1]: continue</code>.</p>
+<div class="note pit"><b>Pitfalls</b><ul><li>Appending the working list itself instead of a copy.</li><li>Forgetting to undo (state leaks into sibling branches).</li><li>Estimating cost: answer-size output (\(2^n\), \(n!\)) already bounds the running time; say so.</li><li>If subproblems repeat (same remaining state reached by different paths), switch to <a href="#/ps/dp-1d">memoised DP</a>.</li></ul></div>
+<h2>Practise</h2>
+<p><a href="#/lab/subsets">Subsets</a> · <a href="#/lab/permutations">Permutations</a> · <a href="#/lab/combination-sum">Combination sum</a> · <a href="#/lab/n-queens">N-Queens</a></p>

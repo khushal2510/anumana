@@ -1,0 +1,18 @@
+<!--meta {"title": "Alpha research and its pitfalls", "summary": "Alpha is a predictive edge. The research loop is: idea, data, signal, test, cost model, combine with other signals, size, monitor, retire when it decays.", "level": "QR core", "kw": "alpha signal information coefficient decay overfitting deflated sharpe capacity regime overfit"}-->
+<p><b>Alpha</b> is a predictive edge. The research loop is: idea, data, signal, test, cost model, combine with other signals, size, monitor, retire when it decays.</p>
+<div class="two"><div>
+<h3>Metrics</h3>
+<ul>
+<li><b>Information coefficient (IC)</b>: correlation between the signal and subsequent returns. Even 0.02 to 0.05 can be valuable when applied broadly.</li>
+<li><b>Fundamental law</b>: \(IR\approx IC\sqrt{N}\), where \(N\) is the number of independent bets per year. Breadth beats a slightly better signal.</li>
+<li><b>Turnover and half-life</b>: how fast the signal decays tells you how often to trade, and whether costs will eat it.</li>
+</ul></div><div>
+<h3>How research goes wrong</h3>
+<ul>
+<li><b>Overfitting</b> and multiple testing (see the statistics topic).</li>
+<li><b>Look-ahead and survivorship bias</b>.</li>
+<li><b>Ignoring costs and capacity</b>: the edge exists but vanishes at size.</li>
+<li><b>Regime change</b>: the relation held in 2012 and not 2022.</li>
+<li><b>Data snooping</b> through repeated peeking at the test set. Keep one truly held out period and use it once.</li>
+</ul></div></div>
+<div class="note"><b>Deflated Sharpe, intuition</b><p>If you tried 50 variants and report the best, its Sharpe overstates the truth by roughly \(\sigma_{SR}\sqrt{2\ln50}\). Adjust expectations accordingly, or use a walk-forward test where each period's parameters are chosen using only the past.</p></div>

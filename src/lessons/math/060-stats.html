@@ -1,0 +1,25 @@
+<!--meta {"title": "Statistics and inference", "summary": "Statistics is the discipline of not fooling yourself. In quant research the main enemy is finding patterns in noise.", "level": "Core", "kw": "mle hypothesis test p value confidence bootstrap multiple testing sharpe"}-->
+<p>Statistics is the discipline of not fooling yourself. In quant research the main enemy is finding patterns in noise.</p>
+<div class="two"><div>
+<ul>
+<li><b>Bias and variance of an estimator</b>: \(\mathrm{MSE}=\mathrm{bias}^2+\mathrm{variance}\).</li>
+<li><b>Maximum likelihood</b>: pick \(\theta\) maximising \(\sum\log f(x_i;\theta)\). For a normal sample, \(\hat\mu=\bar x\) and \(\hat\sigma^2=\frac1n\sum(x_i-\bar x)^2\), which is biased. Dividing by \(n-1\) fixes it.</li>
+<li><b>Confidence interval</b> for a mean: \(\bar x\pm z\,s/\sqrt n\). The 95% refers to the procedure, not the one interval.</li>
+<li><b>p-value</b>: probability of data this extreme if the null is true. It is not the probability the null is true.</li>
+<li><b>Bootstrap</b>: resample your data with replacement to estimate the spread of any statistic.</li>
+</ul></div><div>
+<h3>The multiple testing problem</h3>
+<p>Test 100 useless signals at the 5% level and you expect 5 false discoveries. Fixes: Bonferroni (use \(\alpha/m\)), Benjamini-Hochberg to control the false discovery rate, and, most important, a genuine untouched out of sample set.</p>
+<h3>Sharpe and its significance</h3>
+<p>If the annualised Sharpe ratio is \(SR\) over \(T\) years, the t-statistic is about \(SR\sqrt T\). A Sharpe of 1 over 4 years gives \(t\approx2\): barely significant, before you count how many strategies you tried.</p></div></div>
+<pre data-lang="python" data-run>import numpy as np
+rng = np.random.default_rng(2)
+# 1000 random "strategies", 252 days each, true edge = 0
+r = rng.normal(0, 0.01, size=(1000, 252))
+sharpe = r.mean(1) / r.std(1) * np.sqrt(252)
+print("best of 1000 random strategies, Sharpe:", sharpe.max().round(2))
+# bootstrap CI for the mean of one series
+x = r[0]
+boots = [rng.choice(x, len(x)).mean() for _ in range(5000)]
+print(np.percentile(boots, [2.5, 97.5]))</pre>
+<div class="note pit"><b>Takeaway</b><p>The best of 1000 coin-flip strategies typically shows a Sharpe above 2. Selection bias is the central skill to understand here.</p></div>

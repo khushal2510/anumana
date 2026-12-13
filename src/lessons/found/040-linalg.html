@@ -1,0 +1,31 @@
+<!--meta {"title":"Vectors and matrices","summary":"Vectors, dot products, matrices as transformations, eigenvectors and projections, built from pictures first.","level":"Basics","kw":"vector dot product matrix determinant inverse eigenvalue eigenvector projection rank"}-->
+<h2>Vectors: lists with geometry</h2>
+<p>A vector is an ordered list of numbers, \(x=(x_1,\dots,x_n)\). In finance: a day's returns on \(n\) stocks, or portfolio weights. Add component-wise; scaling multiplies every component. The <b>length</b> is \(\|x\|=\sqrt{\sum x_i^2}\).</p>
+<h2>The dot product measures alignment</h2>
+<p>\(x\cdot y=\sum x_iy_i=\|x\|\|y\|\cos\theta\). It is zero when vectors are perpendicular, and large and positive when they point the same way. It also gives projection: how much of \(a\) lies along \(b\). Covariance and correlation are dot products of demeaned return vectors.</p>
+<fig data-w="vecproj">Drag a toward being perpendicular to b: the projection shrinks to zero and the dot product with it. Correlation of two return series is exactly this cosine.</fig>
+<h2>Matrices are machines that move space</h2>
+<p>A matrix \(A\) acts on a vector by \(x\mapsto Ax\). Its columns say where the basis vectors land. Multiplication \(AB\) means "do \(B\) then \(A\)", and order matters. The <b>determinant</b> is the factor by which area (volume) scales; zero means the matrix flattens space and has no inverse.</p>
+<fig data-w="mattrans">Pick "Singular": the square collapses to a line and the determinant hits zero. Pick "Symmetric stretch": the dashed red lines are the eigenvectors, directions that are only stretched, never turned.</fig>
+<h2>Eigenvectors and eigenvalues</h2>
+<p>An eigenvector satisfies \(Av=\lambda v\): the matrix only scales it, by \(\lambda\). Find \(\lambda\) from \(\det(A-\lambda I)=0\). Facts to remember: the sum of eigenvalues is the trace, the product is the determinant, and a symmetric matrix has real eigenvalues with perpendicular eigenvectors. A covariance matrix is symmetric and positive semi-definite, so its eigenvectors are the <b>principal components</b> and its eigenvalues are the variances along them.</p>
+<div class="note ex"><b>Worked example</b><p>\(A=\begin{pmatrix}2&1\\1&2\end{pmatrix}\): \((2-\lambda)^2-1=0\Rightarrow\lambda=3,1\). Eigenvectors \((1,1)\) and \((1,-1)\). Check: trace \(4=3+1\), determinant \(3=3\times1\).</p></div>
+<h2>Solving linear systems and least squares</h2>
+<p>\(Ax=b\) has a unique solution when \(A\) is square and invertible: \(x=A^{-1}b\) (in practice via elimination, never by forming the inverse). When there are more equations than unknowns, no exact solution exists; the best fit minimises \(\|Ax-b\|^2\) and satisfies the <b>normal equations</b> \(A^\top Ax=A^\top b\). That is linear regression, and geometrically it projects \(b\) onto the columns of \(A\).</p>
+<fig data-w="regress">Drag a point far from the others: the fitted line tilts toward it, because squared error punishes large residuals. This sensitivity is why outliers and robust regression matter.</fig>
+<pre data-lang="python" data-run>
+import numpy as np
+A = np.array([[2., 1.], [1., 2.]])
+vals, vecs = np.linalg.eigh(A)          # symmetric -> eigh
+print("eigenvalues:", vals)
+print("trace, det:", A.trace(), np.linalg.det(A))
+# least squares: fit y = a + b x
+x = np.array([1., 2., 3., 4.]); y = np.array([1.1, 1.9, 3.2, 3.9])
+X = np.column_stack([np.ones_like(x), x])
+beta = np.linalg.solve(X.T @ X, X.T @ y)
+print("alpha, beta:", beta)
+</pre>
+<h2>Check yourself</h2>
+<details class="check"><summary>1. Are (1, 2, 3) and (2, −1, 0) orthogonal?</summary><p>\(2-2+0=0\). Yes.</p></details>
+<details class="check"><summary>2. Why can collinear features break regression?</summary><p>If columns of \(X\) are linearly dependent, \(X^\top X\) is singular (determinant zero), so the normal equations have no unique solution; near-collinearity makes it unstable.</p></details>
+<details class="check"><summary>3. A matrix has determinant −2. What does it do to area?</summary><p>Scales it by 2 and flips orientation (a reflection component).</p></details>

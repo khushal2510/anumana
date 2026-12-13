@@ -1,0 +1,26 @@
+<!--meta {"title":"Calculus: derivatives, integrals and Taylor series","summary":"Slopes, areas and local approximations, with live figures. Everything you need for optimisation, Greeks and expectations.","level":"Basics","kw":"calculus derivative integral taylor chain rule product rule gradient optimisation greeks"}-->
+<h2>The derivative is a slope</h2>
+<p>The derivative \(f'(x)\) is the slope of the tangent line: how fast \(f\) changes at \(x\). It is the limit of the secant slope \(\dfrac{f(x+h)-f(x)}h\) as \(h\to0\). Drag the point below and shrink \(h\) to watch the orange secant turn into the green tangent.</p>
+<fig data-w="deriv">Try |x| at x near 0: the secant slope jumps between −1 and +1, so there is no derivative at the corner. Differentiable means smooth enough to have one tangent.</fig>
+<h3>Rules you must know</h3>
+<table><tr><th>Rule</th><th>Statement</th></tr>
+<tr><td>Power</td><td>\((x^n)'=nx^{n-1}\)</td></tr><tr><td>Exponential, log</td><td>\((e^x)'=e^x\), \((\ln x)'=1/x\)</td></tr>
+<tr><td>Sum, constant</td><td>\((af+bg)'=af'+bg'\)</td></tr><tr><td>Product</td><td>\((fg)'=f'g+fg'\)</td></tr>
+<tr><td>Chain</td><td>\((f(g(x)))'=f'(g(x))\,g'(x)\)</td></tr><tr><td>Quotient</td><td>\((f/g)'=(f'g-fg')/g^2\)</td></tr></table>
+<p>The chain rule is the engine of backpropagation: a neural network is a long composition, and its gradient is a product of local derivatives.</p>
+<h2>Finding the best value</h2>
+<p>At a smooth maximum or minimum the slope is zero: \(f'(x)=0\). The second derivative says which: \(f''>0\) is a valley (minimum), \(f''<0\) a hill. For several variables the derivative becomes the <b>gradient</b> \(\nabla f\), a vector of partial derivatives pointing uphill; gradient descent walks the other way. Try it in the <a href="#/sims/gd">3D gradient descent simulator</a>.</p>
+<div class="note ex"><b>Worked example: optimal bet size</b><p>Bet fraction \(f\) of wealth on a coin that wins with probability \(p\) at even odds. Expected log growth is \(g(f)=p\ln(1+f)+(1-p)\ln(1-f)\). Set \(g'(f)=\dfrac p{1+f}-\dfrac{1-p}{1-f}=0\), which gives \(f^*=2p-1\). With \(p=0.6\) bet 20%. Betting more than twice that makes growth negative. This is the Kelly criterion.</p></div>
+<h2>The integral is an area</h2>
+<p>\(\int_a^b f(x)\,dx\) is the signed area under the curve, the limit of sums of thin rectangles. The fundamental theorem links the two ideas: if \(F'=f\) then \(\int_a^bf=F(b)-F(a)\). Expected values of continuous variables are integrals: \(E[X]=\int x\,p(x)\,dx\).</p>
+<fig data-w="riemann">Switch the rule from left to midpoint and watch the error drop sharply for the same number of rectangles. Midpoint and trapezoid rules are second-order accurate.</fig>
+<p>Useful integrals: \(\int x^n=\dfrac{x^{n+1}}{n+1}\), \(\int e^{ax}=\dfrac{e^{ax}}a\), \(\int\dfrac1x=\ln|x|\). <b>Integration by parts</b>: \(\int u\,dv=uv-\int v\,du\). The Gaussian integral \(\int_{-\infty}^\infty e^{-x^2/2}dx=\sqrt{2\pi}\) fixes the normal density's constant.</p>
+<h2>Taylor series: polynomials that mimic functions</h2>
+<p>Near a point, a smooth function looks like a polynomial built from its derivatives: \(f(x)\approx f(0)+f'(0)x+\tfrac{f''(0)}2x^2+\dots\). Key expansions near 0:</p>
+<p>\[e^x=1+x+\tfrac{x^2}2+\tfrac{x^3}6+\dots,\quad \ln(1+x)=x-\tfrac{x^2}2+\dots,\quad \sin x=x-\tfrac{x^3}6+\dots\]</p>
+<fig data-w="taylor">Increase the highest power and see the polynomial hug the curve near 0 and peel off further out. The error at x = 1 collapses quickly for e^x.</fig>
+<div class="note int"><b>Why quants care</b><p>Taylor expansion is how you derive delta-gamma approximations for option P&L, \(\ln(1+r)\approx r-r^2/2\) for log returns, and the \(-\sigma^2/2\) drift correction in Itô's lemma. It also justifies Newton's method for root finding.</p></div>
+<h2>Check yourself</h2>
+<details class="check"><summary>1. Differentiate \(e^{-x^2/2}\).</summary><p>Chain rule: \(-x\,e^{-x^2/2}\). Zero at \(x=0\), the peak of the bell curve.</p></details>
+<details class="check"><summary>2. Estimate \(\sqrt{104}\).</summary><p>\(\sqrt{100+4}\approx10(1+\tfrac{4}{200})=10.2\). Exact: 10.198.</p></details>
+<details class="check"><summary>3. Maximise \(x(10-x)\).</summary><p>Derivative \(10-2x=0\Rightarrow x=5\), value 25.</p></details>

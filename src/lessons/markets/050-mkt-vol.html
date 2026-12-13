@@ -1,0 +1,10 @@
+<!--meta {"title": "Volatility, smile and delta hedging", "summary": "You buy a 1 year at the money call at 20% implied vol and hedge daily. Realised vol turns out to be 25%. Do you profit? Roughly yes: gamma scalping earns about the…", "level": "Advanced", "kw": "implied volatility realised smile skew variance swap delta hedging surface term structure"}-->
+<ul>
+<li><b>Realised volatility</b> is measured from past returns. <b>Implied volatility</b> is the number you plug into Black-Scholes to match a market price. It is a quote, a way of expressing price.</li>
+<li><b>Smile and skew</b>: implied vol varies with strike. For equity indices, low strike puts are richer than calls (skew), reflecting crash risk and demand for protection. Black-Scholes with a single \(\sigma\) cannot produce this.</li>
+<li><b>Term structure</b>: implied vol also varies with expiry. Together strike and expiry form the <b>volatility surface</b> (see the 3D figure on the home page).</li>
+<li><b>Delta hedging PnL</b>: hedged daily, a long option earns approximately \(\tfrac12\Gamma S^2(\sigma_{\text{realised}}^2-\sigma_{\text{implied}}^2)\,dt\). You win if the stock moves more than priced.</li>
+<li><b>Variance swap</b>: pays realised variance minus a strike, replicated by a strip of options weighted by \(1/K^2\).</li>
+<li><b>Volatility is mean reverting and clusters</b>, which is why GARCH and stochastic volatility models (Heston) exist.</li>
+</ul>
+<div class="note"><b>Question to be ready for</b><p>You buy a 1 year at the money call at 20% implied vol and hedge daily. Realised vol turns out to be 25%. Do you profit? Roughly yes: gamma scalping earns about the difference in variance, \(\tfrac12\Gamma S^2(0.25^2-0.20^2)\) per unit time, before costs.</p></div>

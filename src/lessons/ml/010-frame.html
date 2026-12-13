@@ -1,0 +1,9 @@
+<!--meta {"title": "The supervised learning framework", "summary": "Overfitting lab", "level": "Foundation", "kw": "loss train validation test bias variance cross validation generalisation overfitting"}-->
+<ul>
+<li>Choose a model family \(f_\theta\) and a loss \(\ell\). Minimise the average loss on training data (empirical risk). What you care about is loss on <b>new</b> data.</li>
+<li><b>Bias-variance</b> for squared error: \(E[(y-\hat f(x))^2]=\text{bias}^2+\text{variance}+\sigma^2_{\text{noise}}\). Simple models have high bias, flexible ones high variance. The noise term is irreducible.</li>
+<li><b>Splits</b>: train to fit, validation to choose, test to report once. For time series the split must respect time.</li>
+<li><b>k-fold cross validation</b> reduces variance of the estimate but assumes exchangeable data. It leaks for time series.</li>
+<li><b>Learning curves</b>: if train and validation error are both high, add capacity or features. If a big gap, get more data or regularise.</li>
+</ul>
+<p><a class="btn sm" href="#/sims/overfit">Overfitting lab</a></p>

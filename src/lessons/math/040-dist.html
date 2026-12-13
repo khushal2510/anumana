@@ -1,0 +1,21 @@
+<!--meta {"title": "Distributions, the LLN and the CLT", "summary": "Poisson arrivals with rate \\(\\lambda\\) mean inter-arrival times are Exponential(\\(\\lambda\\)). Merging two independent Poisson streams gives rate \\(\\lambda_1+\\lambda_2\\).…", "level": "Core", "kw": "normal poisson exponential binomial central limit theorem"}-->
+<div class="tblw"><table>
+<tr><th>Distribution</th><th>Models</th><th>Mean</th><th>Variance</th></tr>
+<tr><td>Bernoulli(p)</td><td>One yes or no trial</td><td>\(p\)</td><td>\(p(1-p)\)</td></tr>
+<tr><td>Binomial(n,p)</td><td>Successes in \(n\) trials</td><td>\(np\)</td><td>\(np(1-p)\)</td></tr>
+<tr><td>Geometric(p)</td><td>Trials until first success</td><td>\(1/p\)</td><td>\((1-p)/p^2\)</td></tr>
+<tr><td>Poisson(λ)</td><td>Event counts, rare arrivals</td><td>\(\lambda\)</td><td>\(\lambda\)</td></tr>
+<tr><td>Uniform(a,b)</td><td>Equal likelihood on an interval</td><td>\((a+b)/2\)</td><td>\((b-a)^2/12\)</td></tr>
+<tr><td>Exponential(λ)</td><td>Waiting time, memoryless</td><td>\(1/\lambda\)</td><td>\(1/\lambda^2\)</td></tr>
+<tr><td>Normal(μ,σ²)</td><td>Sums of many small effects</td><td>\(\mu\)</td><td>\(\sigma^2\)</td></tr>
+<tr><td>Gamma(k,θ)</td><td>Sum of \(k\) exponentials</td><td>\(k\theta\)</td><td>\(k\theta^2\)</td></tr>
+<tr><td>Beta(α,β)</td><td>Unknown probability, Bayes prior</td><td>\(\frac{\alpha}{\alpha+\beta}\)</td><td>\(\frac{\alpha\beta}{(\alpha+\beta)^2(\alpha+\beta+1)}\)</td></tr>
+</table></div>
+<ul>
+<li><b>Law of large numbers</b>: the sample mean converges to the true mean.</li>
+<li><b>Central limit theorem</b>: for iid data with finite variance, \(\sqrt n(\bar X-\mu)/\sigma\to N(0,1)\). Standard error is \(\sigma/\sqrt n\), so to halve the error you need four times the data.</li>
+<li><b>Fat tails</b>: returns have heavier tails than normal. Cauchy has no mean, so the LLN fails. The CLT needs finite variance.</li>
+<li><b>Memorylessness</b>: the exponential and geometric are the only memoryless continuous and discrete laws.</li>
+</ul>
+<div class="note pit"><b>Common trap</b><p>Poisson arrivals with rate \(\lambda\) mean inter-arrival times are Exponential(\(\lambda\)). Merging two independent Poisson streams gives rate \(\lambda_1+\lambda_2\). Thinning keeps it Poisson.</p></div>
+<p><a class="btn sm" href="#/sims/clt">Open the CLT lab</a></p>

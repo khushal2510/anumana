@@ -1,0 +1,30 @@
+<!--meta {"title":"Complexity: Big-O in practice","summary":"How to count work, amortised cost, space, and why constants and cache behaviour still matter at HFT firms.","level":"Method","kw":"big o complexity time space amortised log n analysis master theorem"}-->
+<h2>What Big-O says</h2>
+<p>\(O(f(n))\) is an upper bound on how running time <em>grows</em> with input size, ignoring constant factors and lower-order terms. \(3n^2+50n+7\) is \(O(n^2)\) because for large \(n\) the \(n^2\) term dominates. It tells you how an algorithm scales, not which of two similar-complexity algorithms is faster on real data.</p>
+<fig data-w="growth">At n = 100, a quadratic loop does 10,000 steps while an \(n\log n\) algorithm does about 660. At n = 10⁶ that becomes 10¹² versus 2·10⁷: the difference between hours and a fraction of a second.</fig>
+<h2>How to count</h2>
+<ul>
+<li><b>Sequential blocks add</b>; keep the largest. <b>Nested loops multiply.</b></li>
+<li>A loop whose variable <b>doubles or halves</b> each pass runs \(\log_2 n\) times.</li>
+<li>A triangular nest (<code>for j in range(i)</code>) does \(n(n-1)/2\): still \(O(n^2)\).</li>
+<li><b>Recursion:</b> draw the call tree. Work per level times number of levels. Merge sort: \(n\) per level, \(\log n\) levels. Naive Fibonacci: the tree has about \(1.6^n\) nodes, so exponential.</li>
+</ul>
+<h2>Amortised cost</h2>
+<p>Appending to a dynamic array occasionally copies everything (\(O(n)\)), but doubling capacity means the copies total \(<2n\) over \(n\) appends: \(O(1)\) <em>amortised</em> per append. The same argument shows a monotonic stack and a sliding window are \(O(n)\): each element enters and leaves once, even though there is a loop inside a loop.</p>
+<h2>Data-structure cost cheat sheet</h2>
+<div class="tblw"><table><tr><th>Structure</th><th>Access</th><th>Search</th><th>Insert</th><th>Delete</th></tr>
+<tr><td>Array / list</td><td>\(O(1)\)</td><td>\(O(n)\)</td><td>\(O(n)\) (end: \(O(1)\) amortised)</td><td>\(O(n)\)</td></tr>
+<tr><td>Hash map / set</td><td>-</td><td>\(O(1)\) avg</td><td>\(O(1)\) avg</td><td>\(O(1)\) avg</td></tr>
+<tr><td>Sorted array</td><td>\(O(1)\)</td><td>\(O(\log n)\)</td><td>\(O(n)\)</td><td>\(O(n)\)</td></tr>
+<tr><td>Balanced BST</td><td>-</td><td>\(O(\log n)\)</td><td>\(O(\log n)\)</td><td>\(O(\log n)\)</td></tr>
+<tr><td>Binary heap</td><td>min: \(O(1)\)</td><td>\(O(n)\)</td><td>\(O(\log n)\)</td><td>pop min: \(O(\log n)\)</td></tr>
+<tr><td>Linked list</td><td>\(O(n)\)</td><td>\(O(n)\)</td><td>\(O(1)\) at known node</td><td>\(O(1)\) at known node</td></tr></table></div>
+<p>Hash maps are \(O(1)\) <em>on average</em>; adversarial keys or a poor hash can degrade to \(O(n)\). Say "expected" in interviews.</p>
+<h2>Space complexity</h2>
+<p>Count extra memory beyond the input. Recursion uses stack space proportional to depth (a recursive DFS on a path graph of \(10^5\) nodes can overflow Python's default limit). A DP table of \(n\times m\) can often be reduced to two rows when each row depends only on the previous.</p>
+<h2>When constants and caches matter</h2>
+<p>Two \(O(n)\) loops can differ 10× in speed. A contiguous array scan uses the CPU cache and prefetcher; chasing pointers in a linked list or tree does not. At HFT firms the interviewer may ask "what does this do to the cache?" or "can we avoid the allocation?" See <a href="#/hft/cpu">CPU microarchitecture</a>. In Python, the interpreter overhead means \(10^7\) simple loop steps takes seconds, so a vectorised numpy operation can beat an asymptotically better pure-Python loop.</p>
+<h2>Check yourself</h2>
+<details class="check"><summary>1. Complexity of <code>for i in range(n): j = 1; while j &lt; n: j *= 2</code>?</summary><p>\(O(n\log n)\): the inner loop runs \(\log_2 n\) times for each of \(n\) outer passes.</p></details>
+<details class="check"><summary>2. Why is building a heap from an array \(O(n)\) and not \(O(n\log n)\)?</summary><p>Most nodes sit near the bottom and sift down only a few levels: \(\sum_h \frac n{2^{h+1}}h=O(n)\).</p></details>
+<details class="check"><summary>3. You need the \(k\) smallest of \(n\) numbers, \(k\ll n\). Best approach?</summary><p>Keep a max-heap of size \(k\): \(O(n\log k)\). Sorting everything is \(O(n\log n)\); quickselect is \(O(n)\) average.</p></details>

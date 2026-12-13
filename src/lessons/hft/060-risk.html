@@ -1,0 +1,11 @@
+<!--meta {"title": "Risk controls, testing and failure", "summary": "\"Design a market-data feed handler for one exchange that must never miss a message and must add under a microsecond.\" Cover: kernel bypass or FPGA ingest, A/B…", "level": "Core", "kw": "pre trade risk kill switch fat finger deterministic replay simulation knight capital circuit breaker testing post mortem chaos deploy"}-->
+<ul>
+<li><b>Pre-trade checks</b>: maximum order size and notional, price collars versus a reference price (fat-finger protection), message rate limits, position and exposure limits, per instrument and per strategy. Each check must be cheap and correct.</li>
+<li><b>Kill switch</b>: an independent path that cancels all orders and blocks new ones, triggered manually or by automatic loss, position or error thresholds.</li>
+<li><b>Deterministic replay</b>: record every input message with timestamps. Re-running them through the same binary must reproduce the same orders. This is how you debug incidents and test changes.</li>
+<li><b>Simulation and backtesting with the real code</b>: run the production strategy against recorded or synthetic books, including exchange latency and queue position models.</li>
+<li><b>Staged rollout</b>: shadow mode, tiny size, then full size, with automatic monitors on PnL, fill rates and latency.</li>
+<li><b>Case study</b>: in August 2012 Knight Capital lost roughly $440 million in under an hour after a deployment left old code active on one of its servers. Lessons: consistent deployments, automated verification, hard risk limits and a fast kill switch.</li>
+<li><b>Interview angle</b>: be ready to design the risk check for a gateway, and to reason about what to do when feed data goes stale or a position reconciliation fails.</li>
+</ul>
+<div class="note"><b>Design question to rehearse</b><p>"Design a market-data feed handler for one exchange that must never miss a message and must add under a microsecond." Cover: kernel bypass or FPGA ingest, A/B arbitration by sequence, gap recovery via snapshot, single-writer book per instrument, lock-free hand-off to strategy threads, pre-allocation, timestamping, monitoring, and how you test with replayed captures including deliberately dropped packets.</p></div>

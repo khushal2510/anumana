@@ -1,0 +1,21 @@
+<!--meta {"title": "Anatomy of a trading system", "summary": "When several firms react to the same event, the fastest one usually gets the fill at the stale price. If speed differs by even a few hundred nanoseconds, the slower firm…", "level": "Core", "kw": "tick to trade pipeline feed handler order book signal risk gateway colocation latency budget architecture strategy"}-->
+<div class="two"><div>
+<h3>Components</h3>
+<ul>
+<li><b>Colocation</b>: servers sit in the exchange's data centre so the wire to the matching engine is as short as possible. Firms pay for cabinet space and cross connects.</li>
+<li><b>Feed handler</b>: receives multicast packets, checks sequence numbers, arbitrates the A and B lines, decodes binary messages.</li>
+<li><b>Book builder</b>: applies adds, modifies, executes and deletes to an in-memory order book per instrument. Must be exactly consistent with the exchange.</li>
+<li><b>Strategy and signal</b>: turns book and trade state into a fair value, a desired position and quote prices.</li>
+<li><b>Pre-trade risk</b>: checks size, price bands, notional, rate limits and position limits before an order leaves. Mandatory and fast.</li>
+<li><b>Order gateway</b>: session handling, encoding, sequencing, acknowledgements, cancel and replace logic.</li>
+<li><b>Out of band</b>: logging, monitoring, research capture, kill switch, configuration. Kept off the hot path.</li>
+</ul></div><div>
+<h3>Design principles</h3>
+<ul>
+<li><b>Single writer, pinned threads</b>: one thread owns each piece of state, so no locks. Threads are pinned to isolated cores and communicate through ring buffers.</li>
+<li><b>No allocation, no syscalls, no logging I/O on the hot path</b>. Write log records to a ring buffer for another thread to drain.</li>
+<li><b>Deterministic</b>: the same input messages must give the same decisions, so any incident can be replayed.</li>
+<li><b>Fail safe</b>: when in doubt (gap in data, stale book, unexpected state) stop quoting and cancel.</li>
+<li><b>Latency budget</b>: assign each stage a time budget and measure it continuously. Regressions show up as trading losses.</li>
+</ul>
+<div class="note"><b>Why speed pays</b><p>When several firms react to the same event, the fastest one usually gets the fill at the stale price. If speed differs by even a few hundred nanoseconds, the slower firm is picked off or misses the trade. That is why firms trade latency against cost so aggressively.</p></div></div></div>

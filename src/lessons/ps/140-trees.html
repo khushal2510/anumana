@@ -1,0 +1,57 @@
+<!--meta {"title":"Pattern: trees and recursion","summary":"Binary trees, the four traversals, recursion on subtrees, binary search trees, and when to prefer BFS.","level":"Pattern","kw":"tree binary tree bst traversal inorder preorder postorder level order depth recursion lowest common ancestor"}-->
+<h2>Recognise it</h2>
+<p>Hierarchical data (file systems, expression trees, order-book price levels in some implementations), or any problem naturally solved by "solve it for the left subtree, solve it for the right, combine". A tree is recursion made visible: the call stack walks the tree.</p>
+<h2>Traversals</h2>
+<p>All four visit every node once, \(O(n)\); they differ in <em>when</em> the node is processed relative to its children. Pre-order copies a tree, post-order deletes it or evaluates an expression tree (children first), in-order on a <b>binary search tree</b> yields sorted values, level-order (BFS) finds shortest depth.</p>
+<step data-v="treetrav">Choose in-order on the default BST and see the values come out sorted. Then try the same tree with pre- and post-order and notice where the root appears.</step>
+<h2>The recursive template</h2>
+<p>Decide (1) the base case, usually an empty node, (2) what to compute for the left and right subtrees, and (3) how to combine, possibly updating a global answer.</p>
+<pre data-lang="python" data-run>
+class T:
+    def __init__(self, v, l=None, r=None): self.v, self.l, self.r = v, l, r
+
+def depth(n):
+    return 0 if n is None else 1 + max(depth(n.l), depth(n.r))
+
+def diameter(root):                      # longest path in edges between any two nodes
+    best = 0
+    def h(n):
+        nonlocal best
+        if not n: return 0
+        a, b = h(n.l), h(n.r)
+        best = max(best, a + b)          # path bending at n
+        return 1 + max(a, b)             # path going up through n
+    h(root); return best
+
+t = T(1, T(2, T(4), T(5)), T(3))
+print(depth(t), diameter(t))   # 3 3
+</pre>
+<h2>Binary search trees</h2>
+<p>Left subtree values are smaller and right larger, at <em>every</em> node. Search, insert and delete follow one path: \(O(h)\), which is \(O(\log n)\) if balanced but \(O(n)\) if the tree degenerates into a list (inserting sorted data). Self-balancing trees (AVL, red-black) guarantee \(O(\log n)\). The common bug in "validate a BST" is checking only each node against its children; pass down the allowed range \((lo, hi)\) instead.</p>
+<pre data-lang="python" data-run>
+class T:
+    def __init__(self, v, l=None, r=None): self.v, self.l, self.r = v, l, r
+def is_bst(n, lo=float("-inf"), hi=float("inf")):
+    if not n: return True
+    return lo < n.v < hi and is_bst(n.l, lo, n.v) and is_bst(n.r, n.v, hi)
+print(is_bst(T(5, T(3), T(8))), is_bst(T(5, T(3, None, T(6)), T(8))))   # True False (6 > 5 in left subtree)
+</pre>
+<h2>Level-order with a queue</h2>
+<pre data-lang="python" data-run>
+from collections import deque
+class T:
+    def __init__(self, v, l=None, r=None): self.v, self.l, self.r = v, l, r
+def levels(root):
+    out, q = [], deque([root] if root else [])
+    while q:
+        row = []
+        for _ in range(len(q)):          # exactly one level per outer iteration
+            n = q.popleft(); row.append(n.v)
+            q.extend(c for c in (n.l, n.r) if c)
+        out.append(row)
+    return out
+print(levels(T(1, T(2, T(4)), T(3))))   # [[1], [2, 3], [4]]
+</pre>
+<div class="note pit"><b>Pitfalls</b><ul><li>Deep trees overflow the recursion limit (Python default ~1000). Convert to an explicit stack or raise the limit.</li><li>Confusing depth (edges from root) with height (edges to deepest leaf), and "nodes" versus "edges" in path lengths.</li><li>Not handling <code>None</code> children.</li></ul></div>
+<h2>Practise</h2>
+<p><a href="#/lab/max-depth">Maximum depth</a> · <a href="#/lab/level-order">Level order</a> · <a href="#/lab/valid-bst">Validate BST</a></p>

@@ -1,0 +1,13 @@
+<!--meta {"title": "Market structure and exchange mechanics", "summary": "The details below describe US equities, the market most interview questions assume. Other regions and asset classes use similar ideas with different rules.", "level": "Tier one", "kw": "nbbo reg nms order protection sip direct feed auction opening closing cross circuit breaker luld halt dark pool ats venue fees tick size lit"}-->
+<p>The details below describe US equities, the market most interview questions assume. Other regions and asset classes use similar ideas with different rules.</p>
+<ul>
+<li><b>Fragmentation</b>: a stock trades on many exchanges and alternative venues at once. The <b>national best bid and offer (NBBO)</b> is the best displayed bid and ask across protected venues.</li>
+<li><b>Order protection (Reg NMS)</b>: venues must not execute at prices worse than a better protected quote elsewhere, which pushes routers to sweep several venues. Smart order routers split orders and manage timing.</li>
+<li><b>Consolidated vs direct data</b>: the consolidated feed is slower than the exchanges' own feeds, so a firm with direct feeds sees prices change earlier. This creates the latency arbitrage opportunities that fast firms exploit.</li>
+<li><b>Auctions</b>: opening and closing auctions concentrate liquidity at one price chosen to maximise matched volume. The closing auction sets many benchmark prices, so large volume trades there.</li>
+<li><b>Volatility controls</b>: limit up limit down bands and halts pause trading when prices move too fast. Algorithms must handle halts and re-openings.</li>
+<li><b>Dark pools and internalisation</b>: some venues do not display quotes, and brokers may match retail orders internally, usually at or inside the NBBO.</li>
+<li><b>Fees and rebates</b>: maker-taker venues pay rebates to resting orders and charge takers. Inverted venues do the opposite. A fraction of a cent per share changes which strategies are profitable.</li>
+<li><b>Tick size</b>: for most stocks one cent. Stocks whose spread is pinned at one tick have long queues, so queue position dominates. Wider-spread stocks reward quote placement and pricing skill instead.</li>
+<li><b>Order types matter</b>: post-only, hidden, pegged, minimum quantity, immediate-or-cancel and others change how you interact with the book. Know why each exists.</li>
+</ul>

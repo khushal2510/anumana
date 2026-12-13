@@ -1,0 +1,51 @@
+<!--meta {"title":"Pattern: dynamic programming, part 2 (tables and strings)","summary":"Two-dimensional DP: longest common subsequence, edit distance, grid paths and stock-trading states. Fill the table and trace back.","level":"Pattern","kw":"dynamic programming 2d table lcs edit distance grid paths stock transactions state machine traceback"}-->
+<h2>Recognise it</h2>
+<p>Two sequences compared position by position (strings, arrays), a grid, or a one-dimensional problem with an extra dimension such as "number of transactions used" or "remaining capacity". The state is a pair \((i, j)\) and the table has \(n\times m\) cells.</p>
+<h2>Longest common subsequence and edit distance</h2>
+<p>For strings \(a\) and \(b\), let \(dp[i][j]\) concern the prefixes \(a[:i]\) and \(b[:j]\). Look at the last characters. If they match, extend the diagonal. If not, drop one of them. Edit distance adds a cost for insert, delete and substitute. Each cell depends on its left, upper and diagonal neighbours, so a row-by-row fill works.</p>
+<step data-v="dp2d">Fill the table cell by cell. The highlighted cells are the ones consulted. At the end the green path shows an optimal alignment, read backward from the corner. Try "kitten / sitting" in edit-distance mode (answer 3).</step>
+<pre data-lang="python" data-run>
+def lcs(a, b):
+    n, m = len(a), len(b)
+    dp = [[0] * (m + 1) for _ in range(n + 1)]
+    for i in range(1, n + 1):
+        for j in range(1, m + 1):
+            dp[i][j] = dp[i-1][j-1] + 1 if a[i-1] == b[j-1] else max(dp[i-1][j], dp[i][j-1])
+    return dp[n][m]
+
+def edit_distance(a, b):
+    n, m = len(a), len(b)
+    dp = [[i + j if i * j == 0 else 0 for j in range(m + 1)] for i in range(n + 1)]
+    for i in range(1, n + 1):
+        for j in range(1, m + 1):
+            dp[i][j] = dp[i-1][j-1] if a[i-1] == b[j-1] else 1 + min(dp[i-1][j], dp[i][j-1], dp[i-1][j-1])
+    return dp[n][m]
+print(lcs("ABCBDAB", "BDCABA"), edit_distance("kitten", "sitting"))   # 4 3
+</pre>
+<p>Space: each row needs only the previous row, so \(O(\min(n,m))\) memory if you need only the value (keep the full table to trace the actual alignment).</p>
+<h2>Grid paths</h2>
+<pre data-lang="python" data-run>
+def unique_paths(grid):               # 1 = obstacle; move right or down
+    R, C = len(grid), len(grid[0]); dp = [0] * C; dp[0] = 1
+    for r in range(R):
+        for c in range(C):
+            if grid[r][c]: dp[c] = 0
+            elif c: dp[c] += dp[c - 1]
+    return dp[-1]
+print(unique_paths([[0, 0, 0], [0, 1, 0], [0, 0, 0]]))   # 2
+</pre>
+<h2>States with a "mode": stock trading</h2>
+<p>When the right decision depends on a hidden condition, add it to the state. For "at most \(k\) transactions": <code>hold[j]</code> = best profit while holding a share after \(j\) buys, <code>free[j]</code> = best profit holding none after \(j\) sells. Each price updates both arrays. This "state machine" view solves a whole family of stock problems by changing the allowed transitions.</p>
+<pre data-lang="python" data-run>
+def max_profit(k, prices):
+    hold = [float("-inf")] * (k + 1); free = [0] * (k + 1)
+    for p in prices:
+        for j in range(k, 0, -1):
+            free[j] = max(free[j], hold[j] + p)          # sell
+            hold[j] = max(hold[j], free[j - 1] - p)      # buy (starts transaction j)
+    return free[k]
+print(max_profit(2, [3, 3, 5, 0, 0, 3, 1, 4]))   # 6
+</pre>
+<div class="note int"><b>Interview habit</b><p>Say: "State is (i, j): best answer for the first i of a and first j of b. Transition looks at the last characters. Base cases are the empty prefixes. \(O(nm)\) time and space, reducible to one row." That four-sentence summary is what interviewers want.</p></div>
+<h2>Practise</h2>
+<p><a href="#/lab/lcs">Longest common subsequence</a> · <a href="#/lab/edit-distance">Edit distance</a> · <a href="#/lab/unique-paths-obstacles">Unique paths with obstacles</a> · <a href="#/lab/stock-k-transactions">Stock with k transactions</a></p>

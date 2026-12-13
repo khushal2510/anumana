@@ -1,0 +1,8 @@
+<!--meta {"title": "Execution and transaction costs", "summary": "", "level": "Core", "kw": "vwap twap slippage implementation shortfall tca participation almgren chriss"}-->
+<ul>
+<li><b>Implementation shortfall</b>: the gap between the price when you decided to trade and your average fill, plus fees. It is the honest cost measure.</li>
+<li><b>TWAP and VWAP</b>: slice an order evenly in time, or in proportion to expected volume. Simple and often good enough.</li>
+<li><b>Participation rate</b>: trade a fixed fraction of market volume, such as 5%.</li>
+<li><b>Tradeoff</b>: trade fast and pay impact, or trade slowly and bear price risk. Almgren and Chriss solve this with impact cost rising in trading speed and risk rising with time.</li>
+<li><b>Passive vs aggressive</b>: posting limit orders earns the spread but risks no fill, or a fill precisely when the price is about to move against you.</li>
+</ul>

@@ -1,0 +1,12 @@
+<!--meta {"title": "Probability foundations", "summary": "This is the heart of trading interviews. Firms ask probability puzzles because they reveal how you handle uncertainty and whether you can compute quickly.", "level": "Foundation", "kw": "bayes conditional counting independence combinatorics"}-->
+<p>This is the heart of trading interviews. Firms ask probability puzzles because they reveal how you handle uncertainty and whether you can compute quickly.</p>
+<ul>
+<li><b>Conditional probability</b> \(P(A\mid B)=P(A\cap B)/P(B)\).</li>
+<li><b>Bayes</b> \(P(A\mid B)=\dfrac{P(B\mid A)P(A)}{P(B)}\), with \(P(B)=\sum_i P(B\mid A_i)P(A_i)\) (law of total probability).</li>
+<li><b>Independence</b> means \(P(A\cap B)=P(A)P(B)\). Pairwise independence does not give mutual independence.</li>
+<li><b>Counting</b>: permutations \(n!/(n-k)!\), combinations \(\binom nk\), stars and bars \(\binom{n+k-1}{k}\) for placing \(n\) identical items into \(k\) boxes (with \(n\) items and \(k\) bins, count non-negative solutions to \(x_1+\dots+x_k=n\)).</li>
+<li><b>Odds form of Bayes</b>: posterior odds = prior odds × likelihood ratio. Faster in your head.</li>
+</ul>
+<div class="note ex"><b>Worked example: the rare disease</b><p>Prevalence 1%, test sensitivity 99%, false positive rate 5%. Then \(P(D\mid+)=\dfrac{0.01\cdot0.99}{0.01\cdot0.99+0.99\cdot0.05}=\dfrac{0.0099}{0.0594}\approx16.7\%\). The prior matters more than intuition says. Try other numbers in the lab.</p></div>
+<div class="note int"><b>Monty Hall in one line</b><p>Your first pick is right with probability 1/3 and stays 1/3. The host's reveal is informative, so the other door carries the remaining 2/3. Switching wins 2/3 of the time.</p></div>
+<p><a class="btn sm" href="#/sims/bayes">Open the Bayes lab</a> <a class="btn sm" href="#/problems">Probability problems</a></p>

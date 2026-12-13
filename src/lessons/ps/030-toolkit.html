@@ -1,0 +1,60 @@
+<!--meta {"title":"The language toolkit: Python and JavaScript idioms","summary":"The built-in data structures and idioms that make interview code short and correct, in Python and JavaScript.","level":"Method","kw":"python javascript idioms dict set deque heapq sort counter defaultdict bisect map"}-->
+<p>Fluency with your language's standard library saves minutes in an interview and prevents bugs. Everything here is available in the <a href="#/lab">code lab</a>. Use whichever language you will interview in.</p>
+<h2>Python</h2>
+<pre data-lang="python" data-run>
+from collections import Counter, defaultdict, deque
+import heapq, bisect
+
+# dict and set: O(1) average membership
+seen = set(); seen.add(3); print(3 in seen)
+d = defaultdict(list); d["a"].append(1); print(dict(d))
+print(Counter("mississippi").most_common(2))        # [('i', 4), ('s', 4)]
+
+# deque: O(1) at both ends (list.pop(0) is O(n)!)
+q = deque([1, 2, 3]); q.append(4); print(q.popleft())
+
+# heapq is a MIN-heap; negate for a max-heap, push tuples for priorities
+h = []; heapq.heappush(h, (2, "b")); heapq.heappush(h, (1, "a")); print(heapq.heappop(h))
+print(heapq.nlargest(2, [5, 1, 9, 3]))
+
+# sorting with a key; stable
+words = ["pear", "fig", "apple"]; print(sorted(words, key=lambda w: (len(w), w)))
+
+# bisect on a sorted list
+a = [1, 3, 3, 5]; print(bisect.bisect_left(a, 3), bisect.bisect_right(a, 3))
+
+# slicing, zip, enumerate, comprehensions
+print(list(zip([1, 2], "ab")), [x * x for x in range(5) if x % 2 == 0])
+# integers are unbounded: no overflow; use // for floor division
+print(2 ** 100, -7 // 2, -7 % 3)
+</pre>
+<h2>JavaScript</h2>
+<pre data-lang="javascript" data-run>
+// Map and Set keep insertion order; plain objects stringify keys
+const m = new Map(); m.set(3, "x"); console.log(m.get(3), m.has(4));
+const s = new Set([1, 2, 2, 3]); console.log(s.size);
+
+// Counting
+const cnt = {}; for (const c of "mississippi") cnt[c] = (cnt[c] || 0) + 1; console.log(cnt);
+
+// Arrays: shift() is O(n) in the worst case; use an index pointer for BFS queues
+const q = [1, 2, 3]; let head = 0; while (head < q.length) { const x = q[head++]; if (x < 3) q.push(x + 3); }
+
+// sort() with no comparator sorts as STRINGS: always pass one
+console.log([10, 9, 1].sort(), [10, 9, 1].sort((a, b) => a - b));
+
+// there is no built-in heap: write a small one (see the Heaps lesson)
+// numbers are doubles: integers above 2^53 lose precision; use BigInt
+console.log(2 ** 53 + 1 === 2 ** 53, 2n ** 100n);
+// integer division and modulo of negatives
+console.log(Math.floor(-7 / 2), -7 % 3);   // -4, -1  (JS % keeps the sign of the dividend)
+</pre>
+<div class="note pit"><b>Language traps that cost points</b><ul><li><b>Python:</b> mutable default arguments; <code>list.pop(0)</code> and <code>x in list</code> are \(O(n)\); copying with <code>b = a</code> does not copy; a list of lists built with <code>[[0]*m]*n</code> shares rows. Recursion depth defaults to about 1000.</li><li><b>JavaScript:</b> default <code>sort</code> is lexicographic; <code>%</code> is remainder not modulo for negatives; <code>==</code> coercion; using objects as maps with numeric-looking keys; no integer type, so bit tricks work on 32 bits only.</li></ul></div>
+<h2>Complexity of common operations</h2>
+<div class="tblw"><table><tr><th>Operation</th><th>Python</th><th>JavaScript</th></tr>
+<tr><td>Hash lookup</td><td><code>x in d</code>: \(O(1)\)</td><td><code>m.has(x)</code>: \(O(1)\)</td></tr>
+<tr><td>Append</td><td><code>list.append</code>: \(O(1)\)</td><td><code>push</code>: \(O(1)\)</td></tr>
+<tr><td>Pop front</td><td><code>deque.popleft</code>: \(O(1)\)</td><td><code>shift</code>: avoid in hot loops</td></tr>
+<tr><td>Sort</td><td><code>sorted</code>: \(O(n\log n)\), stable</td><td><code>sort</code>: \(O(n\log n)\), stable</td></tr>
+<tr><td>String concat in loop</td><td>use <code>''.join</code></td><td>fine, but arrays + join also work</td></tr></table></div>
+<p>Next, the first pattern: <a href="#/ps/hashing">hashing and counting</a>.</p>

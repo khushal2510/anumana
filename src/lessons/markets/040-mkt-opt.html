@@ -1,0 +1,43 @@
+<!--meta {"title": "Options and Black-Scholes", "summary": "Stock \\(S\\) moves to \\(uS\\) or \\(dS\\). Risk neutral probability \\(q=\\dfrac{e^{r\\Delta t}-d}{u-d}\\), and price \\(=e^{-r\\Delta t}[qC_u+(1-q)C_d]\\). Take \\(S=100\\),…", "level": "Heavily tested", "kw": "option call put black scholes greeks delta gamma vega theta put call parity binomial implied volatility"}-->
+<ul>
+<li><b>Call</b> pays \(\max(S_T-K,0)\), <b>put</b> pays \(\max(K-S_T,0)\). European options exercise only at expiry.</li>
+<li><b>Put-call parity</b> (European, no dividends): \(C-P=S-Ke^{-rT}\). Pure no-arbitrage, no model needed.</li>
+<li><b>Bounds</b>: \(C\ge\max(S-Ke^{-rT},0)\), and \(C\le S\).</li>
+<li><b>Risk neutral pricing</b>: the price is the discounted expected payoff under the measure where the stock drifts at the risk-free rate \(r\). The real world drift \(\mu\) drops out, because the option can be replicated by trading the stock.</li>
+</ul>
+<h3>One step binomial tree</h3>
+<p>Stock \(S\) moves to \(uS\) or \(dS\). Risk neutral probability \(q=\dfrac{e^{r\Delta t}-d}{u-d}\), and price \(=e^{-r\Delta t}[qC_u+(1-q)C_d]\). Take \(S=100\), \(u=1.1\), \(d=0.9\), \(r=0\), \(K=100\): \(q=0.5\), call \(=0.5\times10=5\).</p>
+<h3>Black-Scholes</h3>
+\[C=S\,N(d_1)-Ke^{-rT}N(d_2),\quad d_1=\frac{\ln(S/K)+(r+\tfrac12\sigma^2)T}{\sigma\sqrt T},\quad d_2=d_1-\sigma\sqrt T\]
+<p>Derivation sketch: assume GBM, build a delta-hedged portfolio, require it earns the risk-free rate, and you get the PDE \(\partial_tV+\tfrac12\sigma^2S^2\partial_{SS}V+rS\partial_SV-rV=0\) with terminal payoff as the boundary condition.</p>
+<div class="tblw"><table>
+<tr><th>Greek</th><th>Meaning</th><th>Call formula</th><th>Intuition</th></tr>
+<tr><td>Delta Δ</td><td>∂V/∂S</td><td>\(N(d_1)\)</td><td>Shares to hedge; roughly chance of finishing in the money</td></tr>
+<tr><td>Gamma Γ</td><td>∂²V/∂S²</td><td>\(\varphi(d_1)/(S\sigma\sqrt T)\)</td><td>Delta changes fastest at the money near expiry</td></tr>
+<tr><td>Vega</td><td>∂V/∂σ</td><td>\(S\varphi(d_1)\sqrt T\)</td><td>Longer dated, at the money options carry most vega</td></tr>
+<tr><td>Theta Θ</td><td>∂V/∂t</td><td>negative for long options</td><td>Time decay is the price of owning gamma</td></tr>
+<tr><td>Rho ρ</td><td>∂V/∂r</td><td>\(KTe^{-rT}N(d_2)\)</td><td>Small for short dated options</td></tr>
+</table></div>
+<div class="note int"><b>Gamma and theta are linked</b><p>The Black-Scholes PDE says \(\Theta+rS\Delta+\tfrac12\sigma^2S^2\Gamma=rV\). With interest rates near zero this gives \(\Theta\approx-\tfrac12\sigma^2S^2\Gamma\). You pay theta each day to hold gamma, and gamma profits only if realised moves are bigger than the implied volatility you paid.</p></div>
+<pre data-lang="python" data-run>import numpy as np
+from math import log, sqrt, exp, erf, pi
+N = lambda x: .5 * (1 + erf(x / sqrt(2)))
+phi = lambda x: exp(-x * x / 2) / sqrt(2 * pi)
+
+def bs(S, K, T, r, sig, kind="call"):
+    d1 = (log(S / K) + (r + .5 * sig**2) * T) / (sig * sqrt(T)); d2 = d1 - sig * sqrt(T)
+    c = S * N(d1) - K * exp(-r * T) * N(d2)
+    price = c if kind == "call" else c - S + K * exp(-r * T)   # put via parity
+    return price, N(d1), phi(d1) / (S * sig * sqrt(T)), S * phi(d1) * sqrt(T)
+
+def implied_vol(price, S, K, T, r, lo=1e-4, hi=5):
+    for _ in range(100):                     # bisection; vega &gt; 0 so price is monotone
+        mid = (lo + hi) / 2
+        if bs(S, K, T, r, mid)[0] &gt; price: hi = mid
+        else: lo = mid
+    return mid
+
+p, delta, gamma, vega = bs(100, 100, 1, .02, .2)
+print(round(p, 3), round(delta, 3), round(gamma, 4), round(vega, 2))
+print("implied vol back out:", round(implied_vol(p, 100, 100, 1, .02), 4))</pre>
+<p><a class="btn sm" href="#/sims/bs">Black-Scholes lab with 3D price surface</a></p>

@@ -1,0 +1,11 @@
+<!--meta {"title": "How trading firms think: edge, frequency and risk", "summary": "A strategy makes 0.4 cents per share on a stock where each trade's PnL has a standard deviation of 4 cents, and makes about 1 million independent trades a year.…", "level": "Mindset", "kw": "edge pnl attribution sharpe frequency kelly risk limits drawdown position sizing trader mindset expected value betting"}-->
+<ul>
+<li><b>Everything is an expected value bet.</b> Ask: what is the edge per unit risk, how often can I repeat it, and what can ruin me? Good decisions can lose money, so judge process over single outcomes.</li>
+<li><b>Edge times frequency</b>: a tiny edge repeated many times with controlled risk compounds. The risk is not the edge but model error and hidden correlation.</li>
+<li><b>Bet sizing</b>: size by edge and confidence, not by conviction. Fractional Kelly is common. Cap exposure so one bad event cannot end the firm.</li>
+<li><b>PnL attribution</b>: split PnL into spread capture, alpha (price move after fill), inventory move, fees and rebates. If spread capture is positive but alpha is negative, you are being adversely selected.</li>
+<li><b>Update on evidence</b>: when a counterparty trades against you, treat it as information. Quickly shift your estimate, then decide whether to trade more or step back.</li>
+<li><b>Know what you do not know</b>: interviewers reward saying "I am not sure, here is my range and how I would find out."</li>
+<li><b>Risk is multi-layered</b>: position limits, loss limits, concentration limits, liquidity limits and operational limits. Strategies are designed to survive being wrong.</li>
+</ul>
+<div class="note int"><b>Worked example: edge and Sharpe</b><p>A strategy makes 0.4 cents per share on a stock where each trade's PnL has a standard deviation of 4 cents, and makes about 1 million independent trades a year. Per-trade Sharpe is 0.1, so annual Sharpe \(\approx0.1\sqrt{10^6}=100\). In practice trades are not independent and capacity is limited, but it shows why high frequency strategies report very high Sharpe ratios on small capital.</p></div>

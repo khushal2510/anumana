@@ -1,0 +1,31 @@
+<!--meta {"title": "Queue position, fill probability and realistic simulation", "summary": "Bid 100.00 with 800 shares, ask 100.01 with 200 shares. Mid is 100.005. \\(\\text{micro}=\\dfrac{100.01\\cdot800+100.00\\cdot200}{1000}=100.008\\). The heavy bid makes an…", "level": "Tier one", "kw": "queue position fill probability backtest simulation latency cancel front of queue microprice imbalance poisson order arrival cont stoikov tick size"}-->
+<ul>
+<li><b>Queue priority</b>: with price-time priority, an order's value depends on how many shares are ahead. Being first at a price means you are filled by the next market order, and cancelled queue members move you forward.</li>
+<li><b>Adverse selection by position</b>: orders at the back of a queue tend to fill only when the price is about to move through the level, so they fill at the worst times. Orders at the front fill on benign flow too.</li>
+<li><b>Simple fill model</b>: if \(Q\) shares are ahead and market orders hit the level at rate \(\mu\) shares per minute, the expected wait ignoring cancels is \(Q/\mu\). Cancels ahead of you shorten the wait.</li>
+<li><b>Microprice</b>: a better fair value than the mid. With best bid \(b\), best ask \(a\), bid size \(Q_b\), ask size \(Q_a\): \(\text{micro}=\dfrac{aQ_b+bQ_a}{Q_b+Q_a}\). Large bid size pulls the microprice toward the ask, which signals upward pressure.</li>
+<li><b>Order book imbalance</b> \(I=\dfrac{Q_b-Q_a}{Q_b+Q_a}\in[-1,1]\). Over short horizons it predicts the direction of the next price change.</li>
+<li><b>Backtesting traps</b>: assuming you are filled when the price touches your limit, ignoring your own queue position, ignoring latency, assuming no impact, and using mid prices to value fills.</li>
+<li><b>Good simulators</b> replay the real message feed, track your virtual order in the queue, apply realistic latency and fees, and conservatively treat fills as uncertain.</li>
+</ul>
+<div class="note ex"><b>Worked example: microprice</b><p>Bid 100.00 with 800 shares, ask 100.01 with 200 shares. Mid is 100.005. \(\text{micro}=\dfrac{100.01\cdot800+100.00\cdot200}{1000}=100.008\). The heavy bid makes an upward tick more likely, and the microprice sits 0.3 cents above the mid.</p></div>
+<pre data-lang="python" data-run>import numpy as np
+rng = np.random.default_rng(0)
+
+def simulate_queue_fill(ahead, mu=100.0, cancel_rate=0.02, trials=20000, dt=0.01):
+    """Minutes until our order (with `ahead` shares in front) is hit.
+    Market orders arrive as a Poisson process with random sizes, cancels shrink the queue ahead."""
+    waits = []
+    for _ in range(trials):
+        q, t = ahead, 0.0
+        while q &gt; 0:
+            t += dt
+            if rng.random() &lt; 0.5 * dt * 2:            # a market order arrives (rate ~ 1 per minute)
+                q -= rng.exponential(mu)               # average size mu shares
+            q -= q * cancel_rate * dt * 10             # some of the queue ahead cancels
+        waits.append(t)
+    return np.mean(waits), np.percentile(waits, [50, 90])
+
+for ahead in (100, 500, 2000):
+    m, p = simulate_queue_fill(ahead, trials=2000)
+    print(f"{ahead:5d} ahead: mean wait {m:5.1f} min, median {p[0]:5.1f}, p90 {p[1]:5.1f}")</pre>

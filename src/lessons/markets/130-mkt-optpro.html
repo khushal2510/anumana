@@ -1,0 +1,34 @@
+<!--meta {"title": "Options trading in depth", "summary": "\\(S=100\\), \\(K=100\\), \\(r=0\\), call \\(=10\\), put \\(=5\\). Parity says \\(C-P=S-K=0\\), but the market shows 5, so the call is rich. Sell the call (+10), buy the put (-5),…", "level": "Tier one", "kw": "svi surface butterfly calendar arbitrage skew sticky strike sticky delta variance risk premium pin risk american early exercise dupire local volatility vanna volga gamma scalping"}-->
+<ul>
+<li><b>No-arbitrage shape of a surface</b>: call prices must be decreasing and convex in strike (otherwise a butterfly spread has negative cost, an arbitrage). Total implied variance \(w=\sigma_{imp}^2T\) must not decrease with maturity at a fixed moneyness (calendar arbitrage).</li>
+<li><b>Parametrisation</b>: a widely used form for one maturity is SVI, \(w(k)=a+b\big(\rho(k-m)+\sqrt{(k-m)^2+s^2}\big)\) in log-moneyness \(k=\ln(K/F)\). Parameters control level, slope (skew), curvature and shift.</li>
+<li><b>Skew dynamics</b>: when spot moves, does the smile stay fixed in strike (sticky strike) or move with the spot (sticky delta, i.e. fixed in moneyness)? The assumption changes the effective delta you should hedge with.</li>
+<li><b>Variance risk premium</b>: implied volatility tends to exceed subsequent realised volatility on average, because buyers pay for protection. Selling options harvests it but carries crash risk.</li>
+<li><b>Second-order Greeks</b>: vanna is \(\partial\Delta/\partial\sigma\), volga (vomma) is \(\partial\text{vega}/\partial\sigma\), charm is \(\partial\Delta/\partial t\). They explain hedge drift when vol or time moves.</li>
+<li><b>American options</b>: early exercise can be optimal for puts (interest earned on the strike) and for calls just before large dividends. Price with trees or finite differences. An American call on a non-dividend stock is worth the same as the European call.</li>
+<li><b>Pin risk</b>: near expiry, a position at a strike can flip between assigned and not, causing a large unhedged delta.</li>
+<li><b>Gamma scalping</b>: stay delta neutral by trading the underlying as it moves. Profit if realised variance beats the implied variance paid, lose theta otherwise.</li>
+<li><b>Local volatility (Dupire)</b>: a unique diffusion \(\sigma_{loc}(S,t)\) that reproduces all vanilla prices. Dynamics differ from stochastic volatility models, which matter for exotic options.</li>
+</ul>
+<div class="note ex"><b>Worked example: put-call parity arbitrage</b><p>\(S=100\), \(K=100\), \(r=0\), call \(=10\), put \(=5\). Parity says \(C-P=S-K=0\), but the market shows 5, so the call is rich. Sell the call (+10), buy the put (-5), buy the stock (-100), and finance 100. At expiry the combined payoff is exactly zero for any \(S_T\), and you keep the 5 as riskless profit before costs.</p></div>
+<pre data-lang="python" data-run>import numpy as np
+from math import log, sqrt, exp, erf
+N = lambda x: .5 * (1 + erf(x / sqrt(2)))
+def call(S, K, T, r, s):
+    d1 = (log(S/K) + (r + .5*s*s)*T) / (s*sqrt(T)); return S*N(d1) - K*exp(-r*T)*N(d1 - s*sqrt(T))
+
+# Delta hedged P&amp;L of a long call over 1 year, hedged daily, realised vol vs implied vol
+def hedged_pnl(real_vol, impl_vol, S0=100, K=100, r=0.0, T=1.0, steps=252, paths=4000, rng=np.random.default_rng(5)):
+    dt = T / steps; pnl = np.zeros(paths)
+    for p in range(paths):
+        S = S0; opt = call(S, K, T, r, impl_vol); cash = -opt
+        delta = lambda S, t: N((log(S/K) + (r + .5*impl_vol**2)*(T-t)) / (impl_vol*sqrt(T-t)))
+        d = delta(S, 0); cash += -d * S
+        for i in range(1, steps):
+            S *= exp(-.5*real_vol**2*dt + real_vol*sqrt(dt)*rng.standard_normal())
+            nd = delta(S, i*dt); cash += -(nd - d) * S; d = nd
+        S *= exp(-.5*real_vol**2*dt + real_vol*sqrt(dt)*rng.standard_normal())
+        pnl[p] = cash + d*S + max(S - K, 0)
+    return pnl.mean(), pnl.std()
+print("real 25% vs implied 20%:", [round(float(x), 2) for x in hedged_pnl(.25, .20, paths=800)])   # positive
+print("real 15% vs implied 20%:", [round(float(x), 2) for x in hedged_pnl(.15, .20, paths=800)])   # negative</pre>

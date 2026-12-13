@@ -1,0 +1,13 @@
+<!--meta {"title": "Market microstructure", "summary": "Microstructure studies how trading rules and information shape prices. It is the daily reality for high frequency firms like HRT.", "level": "Core", "kw": "order book price discovery queue priority maker taker fee impact kyle latency"}-->
+<p>Microstructure studies how trading rules and information shape prices. It is the daily reality for high frequency firms like HRT.</p>
+<ul>
+<li><b>Limit order book</b>: resting buy and sell orders by price level. Depth shows how much size sits at each level.</li>
+<li><b>Price-time priority</b>: better price first, then earlier arrival. Queue position has real value.</li>
+<li><b>Maker and taker</b>: makers add liquidity and may earn a rebate, takers remove it and pay a fee. Fees shape strategies.</li>
+<li><b>Market impact</b>: large orders move the price against you. A widely observed rule of thumb is the square root law, \(\Delta P\approx Y\sigma\sqrt{Q/V}\), where \(Q\) is order size, \(V\) daily volume, \(\sigma\) daily volatility and \(Y\) a constant near 1.</li>
+<li><b>Kyle's lambda</b>: price change per unit of signed order flow. Higher lambda means more informed trading and a less liquid market.</li>
+<li><b>Order flow imbalance</b>: when bid volume greatly exceeds ask volume at the top of book, the next price move tends to be upward. A basic short horizon signal.</li>
+<li><b>Latency</b>: being first to react to public information is valuable, and it is an arms race measured in nanoseconds.</li>
+</ul>
+<div class="note ex"><b>Worked example: the impact of a big order</b><p>You want to buy 2% of daily volume of a stock with 1.5% daily volatility. With \(Y=1\): \(\Delta P\approx 1\times1.5\%\times\sqrt{0.02}\approx0.21\%\), about 21 bps. If your signal is worth 15 bps, the trade loses money. This is why capacity and execution matter as much as the signal.</p></div>
+<p><a class="btn sm" href="#/sims/book">Order book lab</a></p>

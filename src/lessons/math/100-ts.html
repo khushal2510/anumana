@@ -1,0 +1,19 @@
+<!--meta {"title": "Time series", "summary": "", "level": "Advanced", "kw": "stationarity autocorrelation ar garch cointegration pairs trading unit root"}-->
+<ul>
+<li><b>Stationarity</b>: mean, variance and autocovariance do not depend on time. Prices are not stationary, returns approximately are.</li>
+<li><b>AR(1)</b>: \(x_t=\phi x_{t-1}+\varepsilon_t\). Stationary if \(|\phi|<1\). Variance \(\sigma^2/(1-\phi^2)\). At \(\phi=1\) it is a random walk (unit root).</li>
+<li><b>Half-life of mean reversion</b>: \(\ln(0.5)/\ln\phi\). With \(\phi=0.95\) that is about 13.5 periods.</li>
+<li><b>ACF and PACF</b>: autocorrelations at each lag. AR(p) has a PACF that cuts off after lag \(p\).</li>
+<li><b>GARCH(1,1)</b>: \(\sigma_t^2=\omega+\alpha\varepsilon_{t-1}^2+\beta\sigma_{t-1}^2\). Captures volatility clustering. Long run variance is \(\omega/(1-\alpha-\beta)\).</li>
+<li><b>Cointegration</b>: two non-stationary series whose combination is stationary. Basis of pairs trading: trade the spread when it strays from its mean.</li>
+<li><b>Regression on non-stationary data</b> gives spurious relationships with high R². Always difference or test first.</li>
+</ul>
+<pre data-lang="python" data-run>import numpy as np
+rng = np.random.default_rng(5)
+n, phi = 2000, 0.95
+x = np.zeros(n)
+for t in range(1, n):
+    x[t] = phi * x[t-1] + rng.normal()
+# estimate phi by regression of x_t on x_{t-1}
+phi_hat = (x[1:] @ x[:-1]) / (x[:-1] @ x[:-1])
+print("phi_hat =", phi_hat.round(3), " half-life =", (np.log(.5)/np.log(phi_hat)).round(1))</pre>

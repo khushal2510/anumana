@@ -1,0 +1,55 @@
+<!--meta {"title":"Pattern: graphs, BFS, DFS, Dijkstra, topological sort, union-find","summary":"Model the problem as nodes and edges, then choose the traversal: BFS for fewest steps, Dijkstra for weighted paths, topological sort for dependencies, union-find for connectivity.","level":"Pattern","kw":"graph bfs dfs dijkstra topological sort union find shortest path grid islands cycle dependencies network delay"}-->
+<h2>Recognise it, and model it</h2>
+<p>A graph is nodes plus edges. Many problems hide one: a grid is a graph where each cell links to four neighbours; "courses with prerequisites" is a directed graph; currencies with exchange rates are a weighted graph (an arbitrage is a negative cycle after taking logs). Step one is always: <em>what are the nodes, what are the edges, and are they directed or weighted?</em> Store the graph as an <b>adjacency list</b> (dictionary of neighbour lists): \(O(V+E)\) memory.</p>
+<h2>BFS and DFS</h2>
+<p>Both visit every reachable node once, \(O(V+E)\). <b>BFS</b> uses a queue and explores in waves of increasing distance, so it finds the <b>fewest-edge</b> path in an unweighted graph. <b>DFS</b> uses a stack (or recursion) and dives deep: good for connectivity, cycle detection, and exploring all possibilities. On the grid below, BFS numbers each cell by its distance; DFS numbers by discovery order and may find a long winding route.</p>
+<step data-v="bfsgrid">Run BFS, then switch to DFS on the same maze and compare the path lengths. Edit the maze (# is wall) to make a dead end.</step>
+<pre data-lang="python" data-run>
+from collections import deque
+def shortest_path(grid, start, end):
+    R, C = len(grid), len(grid[0])
+    dist = {start: 0}; q = deque([start])
+    while q:
+        r, c = q.popleft()
+        if (r, c) == end: return dist[(r, c)]
+        for dr, dc in ((1,0),(-1,0),(0,1),(0,-1)):
+            nr, nc = r + dr, c + dc
+            if 0 <= nr < R and 0 <= nc < C and grid[nr][nc] != "#" and (nr, nc) not in dist:
+                dist[(nr, nc)] = dist[(r, c)] + 1       # mark when ENQUEUED, not popped
+                q.append((nr, nc))
+    return -1
+g = ["S..#", ".#..", "...E"]
+print(shortest_path(g, (0, 0), (2, 3)))   # 5
+</pre>
+<h2>Connected components and islands</h2>
+<p>Loop over all nodes; start a DFS from each unvisited node and count the launches. This counts islands in a grid and connected components in a network.</p>
+<h2>Dijkstra: weighted shortest paths</h2>
+<p>With non-negative weights, repeatedly settle the unsettled node with the smallest tentative distance (a min-heap), then <b>relax</b> its edges: if \(d[u]+w<d[v]\), improve \(d[v]\). Because weights are non-negative, a node popped from the heap has its final distance. \(O((V+E)\log V)\).</p>
+<step data-v="dijkstra">Use the "Detour is shorter" preset: the direct edge A–D costs 10, but A→B→C→D costs 3, and Dijkstra discovers that through relaxation.</step>
+<pre data-lang="python" data-run>
+import heapq
+def dijkstra(adj, src):
+    dist = {src: 0}; pq = [(0, src)]
+    while pq:
+        d, u = heapq.heappop(pq)
+        if d > dist.get(u, float("inf")): continue          # stale entry
+        for v, w in adj[u]:
+            nd = d + w
+            if nd < dist.get(v, float("inf")):
+                dist[v] = nd; heapq.heappush(pq, (nd, v))
+    return dist
+adj = {"A": [("B", 4), ("C", 2)], "B": [("D", 5)], "C": [("B", 1), ("D", 8)], "D": []}
+print(dijkstra(adj, "A"))   # {'A': 0, 'B': 3, 'C': 2, 'D': 8}
+</pre>
+<div class="note pit"><b>Dijkstra breaks with negative edges.</b><p>Use Bellman–Ford (\(O(VE)\), also detects negative cycles) instead. Currency arbitrage uses edge weights \(-\ln(\text{rate})\) and looks for a negative cycle.</p></div>
+<h2>Topological sort: ordering with dependencies</h2>
+<p>For a directed acyclic graph, repeatedly remove nodes with no incoming edges (Kahn's algorithm). If some nodes never become free, a cycle exists, so the dependencies are impossible to satisfy (courses that need each other).</p>
+<step data-v="topo">Load the cycle preset: only the nodes outside the cycle get ordered, and the algorithm reports the rest as stuck.</step>
+<h2>Union-find: connectivity under merges</h2>
+<p>Maintain disjoint sets with <code>find</code> (which set?) and <code>union</code> (merge). With path compression and union by size, each operation is effectively constant time. Perfect for "is there a path between a and b as edges arrive", and for detecting the edge that closes a cycle (if both endpoints already share a root, the new edge is redundant).</p>
+<step data-v="unionfind">The edge 0-7 at the end connects everything. Edit the list to add an edge whose endpoints are already connected and read the message.</step>
+<h2>Choosing the tool</h2>
+<div class="tblw"><table><tr><th>Question</th><th>Tool</th></tr>
+<tr><td>Fewest steps, unweighted</td><td>BFS</td></tr><tr><td>Cheapest path, non-negative weights</td><td>Dijkstra</td></tr><tr><td>Negative weights or negative cycle</td><td>Bellman–Ford</td></tr><tr><td>Is there a path / count components</td><td>DFS, BFS or union-find</td></tr><tr><td>Order tasks with prerequisites</td><td>Topological sort</td></tr><tr><td>Edges arrive online, connectivity queries</td><td>Union-find</td></tr></table></div>
+<h2>Practise</h2>
+<p><a href="#/lab/num-islands">Number of islands</a> · <a href="#/lab/grid-shortest-path">Shortest path in a grid</a> · <a href="#/lab/course-order">Course schedule</a> · <a href="#/lab/network-delay">Network delay (Dijkstra)</a> · <a href="#/lab/redundant-connection">Redundant connection (union-find)</a> · <a href="#/lab/currency-arbitrage">Currency arbitrage</a></p>

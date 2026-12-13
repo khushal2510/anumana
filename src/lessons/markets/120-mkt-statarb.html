@@ -1,0 +1,34 @@
+<!--meta {"title": "Statistical arbitrage in depth", "summary": "The example above uses full-sample mean and standard deviation to keep the code short. That leaks the future. Replace them with rolling or expanding estimates before…", "level": "QR core", "kw": "pairs trading stat arb cointegration engle granger z score ornstein uhlenbeck pca residual factor neutral avellaneda lee mean reversion hedge ratio"}-->
+<ul>
+<li><b>Idea</b>: find assets whose prices are tied together by an economic link, trade the temporary deviation and profit when it closes. Examples: two share classes of one company, an ETF and its basket, an American depositary receipt and its local share.</li>
+<li><b>Pairs recipe</b>: (1) pick a candidate pair on economic grounds, not by scanning thousands of pairs. (2) Regress \(\ln P_A\) on \(\ln P_B\) to get hedge ratio \(\beta\). (3) Test the residual spread for stationarity (Engle-Granger, ADF). (4) Fit an OU process and estimate the half-life. (5) Enter when the z-score exceeds about 2, exit near 0, stop out near 3 to 4.</li>
+<li><b>Factor-neutral stat arb</b> (Avellaneda and Lee style): regress each stock's returns on a few principal components or sector ETFs, treat the residual as a mean reverting score, and trade the most extreme residuals while keeping net exposure to the factors near zero.</li>
+<li><b>Capacity and cost</b>: edge per trade is a few basis points. Spreads, fees and impact decide whether it works.</li>
+<li><b>Failure modes</b>: the link breaks (merger, structural change), crowded trades unwind together, the half-life drifts, and selection bias from scanning many pairs.</li>
+<li><b>Sizing intuition</b>: the Sharpe of a strategy with per-trade edge \(e\), per-trade volatility \(s\), and \(N\) roughly independent trades per year is about \(\dfrac es\sqrt N\). Small edge with many independent trades gives a high Sharpe. That is the engine behind high frequency profits.</li>
+</ul>
+<pre data-lang="python" data-run>import numpy as np
+rng = np.random.default_rng(11)
+n = 3000
+common = np.cumsum(rng.normal(0, 1, n))                 # shared random walk
+spread = np.zeros(n)
+for t in range(1, n): spread[t] = 0.96 * spread[t-1] + rng.normal(0, 1)   # OU-like, half-life ~17
+A = 100 + common + spread; B = 100 + common            # cointegrated pair, true beta = 1
+
+beta = np.polyfit(B, A, 1)[0]                           # hedge ratio by OLS
+s = A - beta * B
+mu, sd = s.mean(), s.std()
+z = (s - mu) / sd                                       # (in production use rolling estimates!)
+
+pos = np.zeros(n)
+for t in range(1, n):
+    if pos[t-1] == 0:
+        pos[t] = -1 if z[t-1] &gt; 2 else (1 if z[t-1] &lt; -2 else 0)    # short spread when rich
+    else:
+        pos[t] = 0 if abs(z[t-1]) &lt; 0.3 or abs(z[t-1]) &gt; 4 else pos[t-1]
+pnl = pos[1:] * np.diff(s)                              # trade the spread, no costs
+trades = (np.diff(pos) != 0).sum()
+print(f"beta {beta:.2f}  trades {trades}  total pnl {pnl.sum():.1f}  hit rate {(pnl[pnl!=0]&gt;0).mean():.0%}")
+phi = (s[1:] - mu) @ (s[:-1] - mu) / ((s[:-1] - mu) @ (s[:-1] - mu))
+print("estimated half-life:", round(np.log(.5) / np.log(phi), 1))</pre>
+<div class="note pit"><b>Look-ahead warning</b><p>The example above uses full-sample mean and standard deviation to keep the code short. That leaks the future. Replace them with rolling or expanding estimates before believing any result.</p></div>

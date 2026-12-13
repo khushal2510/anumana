@@ -1,0 +1,22 @@
+<!--meta {"title":"Finance basics: returns, bonds, options and order books","summary":"The vocabulary and mechanics of markets from scratch: returns, time value, bonds, options payoffs and how an order book works.","level":"Basics","kw":"finance basics returns bond yield duration option payoff call put order book bid ask spread"}-->
+<h2>Returns</h2>
+<p>A simple return is \(r=\dfrac{P_1-P_0}{P_0}\). The <b>log return</b> is \(\ln(P_1/P_0)\); it adds across time and is symmetric (+10% then −10% in log terms nets to a small loss, as it should). Volatility is the standard deviation of returns; to annualise daily volatility multiply by \(\sqrt{252}\), because variances of independent days add.</p>
+<h2>Time value and present value</h2>
+<p>A dollar today is worth more than a dollar later because it can earn interest. Discount a cash flow \(C\) due in \(t\) years at rate \(r\): \(PV=C/(1+r)^t\). The value of anything that pays cash flows is the sum of their present values.</p>
+<h2>Bonds</h2>
+<p>A bond pays coupons and returns principal at maturity. Its price is the present value of those payments at the market yield \(y\). Price and yield move in opposite directions; <b>duration</b> measures the sensitivity (approximately the percentage price change per 1% change in yield), and longer maturities and lower coupons mean higher duration.</p>
+<fig data-w="bond">Set the coupon to 4% and the yield to 4%: price is exactly 100 (par). Raise yield and the price falls below par; the 30-year curve (orange) is much steeper than the 2-year (grey).</fig>
+<h2>Stocks, bid and ask</h2>
+<p>An exchange keeps an <b>order book</b>: resting buy orders (bids) and sell orders (asks) at each price. The best bid and best ask define the <b>spread</b>; the midpoint is a fair-price proxy. A <b>limit order</b> rests in the book and may never fill; a <b>market order</b> executes immediately against the best resting orders, paying the spread and moving the price if it is large.</p>
+<fig data-w="orderbook">Increase the order size: it eats through the first level, then the next, so the average price gets worse. This is market impact in miniature, and the reason big orders are split up.</fig>
+<h2>Options</h2>
+<p>A <b>call</b> gives the right (not the obligation) to buy at a strike \(K\) on or before expiry; a <b>put</b> gives the right to sell. At expiry a call pays \(\max(S-K,0)\) and a put pays \(\max(K-S,0)\). Combine them for strategies. Buying an option costs a premium; your profit is payoff minus premium.</p>
+<fig data-w="payoff">Pick "straddle": you profit if the price moves far in either direction and lose the premium if it sits still. That is a bet on volatility, not direction.</fig>
+<p><b>Put–call parity</b> (no-arbitrage): \(C-P=S-Ke^{-rT}\). A long call plus a short put at the same strike replicates owning the stock financed with borrowing. The <b>Black–Scholes</b> model prices options under lognormal prices; see the <a href="#/math/stoch">stochastic calculus</a> and <a href="#/markets/mkt-opt">options</a> lessons and the <a href="#/sims/bs">3D Black–Scholes simulator</a>.</p>
+<h2>Arbitrage and the no-free-lunch principle</h2>
+<p>Two assets with identical payoffs must have the same price, or you could buy the cheap one, sell the dear one and pocket the difference without risk. Almost all pricing theory (futures, options, swaps) is applying this one idea.</p>
+<h2>Check yourself</h2>
+<details class="check"><summary>1. A stock has daily volatility 1.5%. Approximate annual volatility?</summary><p>\(1.5\%\times\sqrt{252}\approx23.8\%\).</p></details>
+<details class="check"><summary>2. A zero-coupon bond pays 100 in 5 years at a 4% yield. Price?</summary><p>\(100/1.04^5\approx82.19\).</p></details>
+<details class="check"><summary>3. Max loss on a long call? On a short call?</summary><p>Long call: the premium. Short call: unbounded.</p></details>
+<p>You now have the vocabulary. Continue with <a href="#/math">Mathematics</a> or, for coding, the <a href="#/ps">Problem solving</a> track.</p>

@@ -1,0 +1,15 @@
+<!--meta {"title": "Random walks and Markov chains", "summary": "Fair gambler's ruin from $3 to a target of $10: \\(P=3/10\\), expected rounds \\(=3\\cdot7=21\\). Why \\(i/N\\)? Wealth is a martingale, so \\(E[\\text{final}]=i\\), and final is…", "level": "Core", "kw": "gambler ruin reflection markov stationary transition"}-->
+<ul>
+<li><b>Markov property</b>: the future depends only on the present. A chain is a transition matrix \(P\) with rows summing to 1. After \(n\) steps the matrix is \(P^n\).</li>
+<li><b>Stationary distribution</b> \(\pi P=\pi\): the left eigenvector for eigenvalue 1. Solve \(\pi(P-I)=0\) with \(\sum\pi_i=1\).</li>
+<li><b>Gambler's ruin</b>: start with \(i\) dollars, win or lose $1 per round with win probability \(p\), stop at 0 or \(N\). Fair game: \(P(\text{reach }N)=i/N\) and expected duration \(i(N-i)\). Biased, with \(r=q/p\): \(P=\dfrac{1-r^i}{1-r^N}\).</li>
+<li><b>Reflection principle</b>: for Brownian motion, \(P(\max_{s\le t}W_s\ge a)=2P(W_t\ge a)\). Reflect the path after it first hits \(a\). The discrete walk version is \(2P(S_n>a)+P(S_n=a)\). Used for barrier option intuition.</li>
+<li><b>Arcsine law</b>: a random walk spends most of its time on one side of zero. Long streaks of winning or losing are normal, not skill.</li>
+</ul>
+<div class="note ex"><b>Worked example</b><p>Fair gambler's ruin from $3 to a target of $10: \(P=3/10\), expected rounds \(=3\cdot7=21\). Why \(i/N\)? Wealth is a martingale, so \(E[\text{final}]=i\), and final is 0 or \(N\), giving \(P(N)=i/N\).</p></div>
+<pre data-lang="python" data-run>import numpy as np
+# stationary distribution of a 3-state chain
+P = np.array([[.9, .1, 0], [.2, .7, .1], [0, .3, .7]])
+w, v = np.linalg.eig(P.T)
+pi = np.real(v[:, np.argmin(abs(w - 1))]); pi /= pi.sum()
+print(pi, pi @ P)          # pi is unchanged by P</pre>

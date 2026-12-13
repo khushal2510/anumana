@@ -1,0 +1,42 @@
+<!--meta {"title": "Market data and exchange protocols", "summary": "", "level": "Core", "kw": "itch fix sbe multicast sequence gap snapshot incremental a b feed order entry matching engine binary protocol timestamps nbbo sip direct feed"}-->
+<ul>
+<li><b>Direct feeds vs consolidated feeds</b>: each exchange publishes a direct feed with full depth. A consolidated feed (the SIP in US equities) aggregates venues into one stream. Latency-sensitive firms use direct feeds and build their own national best bid and offer.</li>
+<li><b>Message types</b>: add order, modify, cancel or delete, execute, trade, status and halt messages, and periodic snapshots. Many exchanges publish <i>order by order</i> (market-by-order) data, others publish aggregated levels (market-by-price).</li>
+<li><b>Encoding</b>: compact fixed-layout binary formats (ITCH-style feeds, or schema-driven ones like SBE) for speed. Text FIX is common for slower flows and some order entry. Binary parsing is a pointer cast over packed structs with careful alignment and endianness.</li>
+<li><b>Reliability</b>: multicast is lossy. Feeds are sent twice on lines A and B. Take the first copy of each sequence number. If both miss it, recover by retransmission or snapshot. A snapshot plus incrementals protocol: join the snapshot, buffer live messages, discard those with sequence number at or below the snapshot's, apply the rest in order.</li>
+<li><b>Order entry</b>: a session protocol with sequence numbers, heartbeats and acknowledgements. You send new, replace and cancel. You receive accepted, rejected, filled, partially filled, cancelled. Latency is measured from your send to the acknowledgement.</li>
+<li><b>Exchange timestamps and clocks</b>: exchanges stamp events. Your capture hardware stamps arrival. Synchronising clocks (PTP, GPS-disciplined) is what makes one-way latency and cross-venue ordering measurable.</li>
+</ul>
+<pre data-lang="cpp">#include &lt;cstdint&gt;
+#include &lt;cstring&gt;
+#include &lt;cstdio&gt;
+#pragma pack(push, 1)
+struct AddOrderMsg {            // illustrative fixed-layout binary message, not a real exchange format
+    uint8_t  type;              // 'A'
+    uint64_t seq;
+    uint64_t order_id;
+    uint8_t  side;              // 'B' or 'S'
+    uint32_t qty;
+    int64_t  px_ticks;
+};
+#pragma pack(pop)
+static_assert(sizeof(AddOrderMsg) == 30, "wire layout");
+
+// Decode without copying structure fields one by one; memcpy is the safe way to avoid alignment/aliasing UB
+inline AddOrderMsg decode_add(const unsigned char* p) { AddOrderMsg m; std::memcpy(&amp;m, p, sizeof m); return m; }
+
+// Gap detection: next expected sequence number
+struct Seq {
+    uint64_t next = 1; uint64_t gaps = 0;
+    bool on_packet(uint64_t s) {
+        if (s &lt; next) return false;                  // duplicate (already got it from the other line)
+        if (s &gt; next) { ++gaps; /* start recovery, keep buffering */ }
+        next = s + 1; return true;
+    }
+};
+int main() {
+    unsigned char buf[sizeof(AddOrderMsg)] = {'A'};
+    AddOrderMsg m = decode_add(buf); Seq s;
+    bool a = s.on_packet(1), b = s.on_packet(1), c = s.on_packet(3);   // separate statements: argument evaluation order is unspecified
+    std::printf("%c new=%d duplicate_accepted=%d after_gap=%d gaps=%llu\n", m.type, a, b, c, (unsigned long long)s.gaps);
+}</pre>

@@ -1,0 +1,69 @@
+<!--meta {"title": "Concurrency patterns, memory ordering and lock-free design", "summary": "The seqlock above shows the idea. Production versions copy the payload with relaxed atomic loads, because plain reads that overlap a write are a data race under the C++…", "level": "QD tier one", "kw": "aba hazard pointer spinlock seqlock double checked locking acquire release relaxed memory order mpmc compare exchange futex"}-->
+<ul>
+<li><b>Data race</b>: two threads access the same non-atomic location, at least one writes, with no synchronisation. It is undefined behaviour in C++.</li>
+<li><b>Memory orders</b>: <code>relaxed</code> gives atomicity only. A <code>release</code> store paired with an <code>acquire</code> load makes everything written before the store visible after the load. <code>seq_cst</code> adds a single global order and is the safe default.</li>
+<li><b>Compare-and-swap (CAS)</b> loops build lock-free stacks and counters. <b>ABA problem</b>: a value changes A to B to A and CAS wrongly succeeds. Fixes: tagged pointers or version counters, hazard pointers, epoch based reclamation.</li>
+<li><b>Spinlocks</b> burn CPU but avoid sleeping. Use test-and-test-and-set with a <code>pause</code> hint so waiting threads read a shared line instead of hammering it with atomic writes.</li>
+<li><b>Seqlock</b>: one writer increments a version before and after writing. Readers copy the data and retry if the version was odd or changed. Excellent for small, frequently read, rarely written snapshots such as the latest price.</li>
+<li><b>Double checked locking</b> is only correct with atomics and proper ordering. In C++11 and later prefer <code>std::call_once</code> or a function-local static.</li>
+<li><b>Lock-free is not wait-free</b>: lock-free means some thread always makes progress. Wait-free means every thread does within a bounded number of steps.</li>
+<li><b>Deadlock</b> needs mutual exclusion, hold and wait, no preemption and circular wait. Break one, typically by a global lock ordering.</li>
+</ul>
+<pre data-lang="cpp">#include &lt;atomic&gt;
+#include &lt;cstdint&gt;
+#include &lt;thread&gt;
+#include &lt;cstdio&gt;
+#if defined(__x86_64__)
+  #include &lt;immintrin.h&gt;
+  #define CPU_RELAX() _mm_pause()
+#else
+  #define CPU_RELAX() ((void)0)
+#endif
+
+// Test-and-test-and-set spinlock
+class Spin {
+    std::atomic&lt;bool&gt; f_{false};
+public:
+    void lock() {
+        for (;;) {
+            if (!f_.exchange(true, std::memory_order_acquire)) return;
+            while (f_.load(std::memory_order_relaxed)) CPU_RELAX();   // spin on a read
+        }
+    }
+    void unlock() { f_.store(false, std::memory_order_release); }
+};
+
+// Seqlock for a small POD snapshot (single writer, many readers)
+template &lt;class T&gt;
+class SeqLock {
+    std::atomic&lt;uint32_t&gt; seq_{0};
+    T data_{};
+public:
+    void write(const T&amp; v) {
+        uint32_t s = seq_.load(std::memory_order_relaxed);
+        seq_.store(s + 1, std::memory_order_relaxed);
+        std::atomic_thread_fence(std::memory_order_release);
+        data_ = v;                                    // note: formally racy, real code copies word by word with atomics
+        seq_.store(s + 2, std::memory_order_release);
+    }
+    T read() const {
+        T out; uint32_t s0, s1;
+        do {
+            s0 = seq_.load(std::memory_order_acquire);
+            out = data_;
+            std::atomic_thread_fence(std::memory_order_acquire);
+            s1 = seq_.load(std::memory_order_relaxed);
+        } while ((s0 &amp; 1) || s0 != s1);               // writer active or data changed
+        return out;
+    }
+};
+
+// Message passing: release/acquire publishes `payload`
+int payload = 0; std::atomic&lt;bool&gt; ready{false};
+int main() {
+    std::thread t([]{ payload = 42; ready.store(true, std::memory_order_release); });
+    while (!ready.load(std::memory_order_acquire)) {}
+    std::printf("%d\n", payload);                      // guaranteed 42
+    t.join();
+}</pre>
+<div class="note pit"><b>Honest caveat</b><p>The seqlock above shows the idea. Production versions copy the payload with relaxed atomic loads, because plain reads that overlap a write are a data race under the C++ standard even if the result is discarded.</p></div>

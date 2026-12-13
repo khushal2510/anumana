@@ -1,0 +1,35 @@
+<!--meta {"title": "Measuring latency properly", "summary": "", "level": "Tier one", "kw": "percentile p99 tail latency coordinated omission jitter benchmark histogram hdr rdtsc warm up measurement timestamp little law"}-->
+<ul>
+<li><b>Never report only the mean.</b> Latency distributions are long tailed. Report the median, p99, p99.9 and the maximum, plus a histogram.</li>
+<li><b>Tail matters most</b>: a system that is fast 99.9% of the time and stalls 0.1% of the time loses its fills on exactly the busiest, most profitable moments.</li>
+<li><b>Coordinated omission</b>: a load generator that waits for a slow response before sending the next request silently drops the samples that would have been slow. Measure from the <i>intended</i> send time.</li>
+<li><b>Warm up</b> caches, branch predictors and page mappings before measuring. Pin the benchmark thread. Fix CPU frequency.</li>
+<li><b>Use hardware timestamps</b> (NIC, <code>rdtsc</code> with an invariant TSC) and calibrate their overhead. Timestamping itself costs tens of nanoseconds.</li>
+<li><b>Benchmarks lie</b>: the compiler may delete work whose result is unused, microbenchmarks fit in L1 while production does not, and one thread alone hides contention.</li>
+<li><b>Percentile arithmetic</b>: if one request fans out to \(k\) independent calls, each fast with probability \(p\), the whole is fast with probability \(p^k\). With \(p=0.99\) and \(k=100\) only 37% of requests avoid the tail.</li>
+</ul>
+<pre data-lang="cpp">#include &lt;chrono&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;
+#include &lt;cstdio&gt;
+#include &lt;cstdint&gt;
+
+static inline uint64_t now_ns() {
+    return std::chrono::duration_cast&lt;std::chrono::nanoseconds&gt;(
+        std::chrono::steady_clock::now().time_since_epoch()).count();
+}
+int main() {
+    const int N = 200000; std::vector&lt;uint64_t&gt; lat; lat.reserve(N);
+    volatile uint64_t sink = 0;                       // keep the compiler from deleting the work
+    for (int w = 0; w &lt; 10000; ++w) sink += w;        // warm up
+    for (int i = 0; i &lt; N; ++i) {
+        uint64_t t0 = now_ns();
+        for (int k = 0; k &lt; 50; ++k) sink += k;       // the thing being measured
+        lat.push_back(now_ns() - t0);
+    }
+    std::sort(lat.begin(), lat.end());
+    auto pct = [&amp;](double p) { return lat[size_t(p * (N - 1))]; };
+    std::printf("p50 %llu ns  p99 %llu ns  p99.9 %llu ns  max %llu ns\n",
+        (unsigned long long)pct(.5), (unsigned long long)pct(.99),
+        (unsigned long long)pct(.999), (unsigned long long)lat.back());
+}</pre>

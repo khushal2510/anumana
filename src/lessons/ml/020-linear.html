@@ -1,0 +1,19 @@
+<!--meta {"title": "Linear and logistic models", "summary": "Logistic regression models \\(P(y=1\\mid x)=\\sigma(w^\\top x)\\) with \\(\\sigma(z)=1/(1+e^{-z})\\). Training minimises cross entropy, and the gradient is wonderfully simple:…", "level": "Core", "kw": "logistic regression cross entropy gradient sigmoid classification regularisation"}-->
+<p>Logistic regression models \(P(y=1\mid x)=\sigma(w^\top x)\) with \(\sigma(z)=1/(1+e^{-z})\). Training minimises cross entropy, and the gradient is wonderfully simple: \(\nabla_w\mathcal L=\tfrac1n\sum(\hat p_i-y_i)\,x_i\). Prediction error times input.</p>
+<ul>
+<li>Cross entropy is the negative log likelihood of a Bernoulli model, linking it to maximum likelihood.</li>
+<li>L2 regularisation corresponds to a Gaussian prior, L1 to a Laplace prior.</li>
+<li>Linear models are strong baselines in finance. Beat them before reaching for deep nets.</li>
+</ul>
+<pre data-lang="python" data-run>import numpy as np
+rng = np.random.default_rng(0)
+n, d = 2000, 5
+X = rng.normal(size=(n, d)); w_true = np.array([2., -1., 0, 0, .5])
+y = (rng.random(n) &lt; 1 / (1 + np.exp(-X @ w_true))).astype(float)
+
+w = np.zeros(d); lr, lam = 0.5, 1e-3
+for _ in range(500):
+    p = 1 / (1 + np.exp(-X @ w))
+    grad = X.T @ (p - y) / n + lam * w          # cross entropy gradient + L2
+    w -= lr * grad
+print(w.round(2))   # close to w_true</pre>

@@ -1,0 +1,61 @@
+<!--meta {"title": "Advanced algorithms and data structures", "summary": "Candidates report that incomplete or partly correct solutions are usually not accepted, so practise producing a fully working, tested solution in 25 to 35 minutes. State…", "level": "QD and QR", "kw": "fenwick segment tree union find dijkstra trie monotonic stack reservoir sampling kmp rolling hash topological sort bit dp meet in the middle quickselect lis"}-->
+<div class="tblw"><table>
+<tr><th>Technique</th><th>Complexity</th><th>Recognise it when</th></tr>
+<tr><td>Fenwick tree (BIT)</td><td>O(log n) update and prefix query</td><td>Dynamic prefix sums, counting inversions, order statistics</td></tr>
+<tr><td>Segment tree</td><td>O(log n) range query and update</td><td>Range min, max or sum with updates, lazy propagation</td></tr>
+<tr><td>Union-find</td><td>~O(α(n)) per op</td><td>Merging groups, connected components, Kruskal</td></tr>
+<tr><td>Dijkstra with heap</td><td>O((V+E) log V)</td><td>Shortest path with nonnegative weights</td></tr>
+<tr><td>Topological sort</td><td>O(V+E)</td><td>Dependencies, scheduling, detect cycles in DAGs</td></tr>
+<tr><td>Monotonic stack or deque</td><td>O(n)</td><td>Next greater element, largest rectangle, window extremes</td></tr>
+<tr><td>Trie</td><td>O(length)</td><td>Prefix lookups, autocomplete, symbol matching</td></tr>
+<tr><td>KMP or rolling hash</td><td>O(n+m)</td><td>Substring search, repeated patterns</td></tr>
+<tr><td>Quickselect</td><td>O(n) average</td><td>k-th smallest, median without full sort</td></tr>
+<tr><td>Reservoir sampling</td><td>O(n), O(k) memory</td><td>Uniform sample from a stream of unknown length</td></tr>
+<tr><td>Meet in the middle</td><td>O(2^(n/2))</td><td>Subset sums with n around 40</td></tr>
+<tr><td>Bitmask DP</td><td>O(2^n n)</td><td>Assignment, travelling salesman for n up to about 20</td></tr>
+</table></div>
+<pre data-lang="python" data-run>import random, bisect
+
+class Fenwick:                                   # 1-indexed prefix sums
+    def __init__(self, n): self.t = [0] * (n + 1)
+    def add(self, i, d):
+        while i &lt; len(self.t): self.t[i] += d; i += i &amp; -i
+    def sum(self, i):
+        s = 0
+        while i: s += self.t[i]; i -= i &amp; -i
+        return s
+
+def count_inversions(a):                         # O(n log n) via Fenwick over ranks
+    rank = {v: i + 1 for i, v in enumerate(sorted(set(a)))}
+    f, inv = Fenwick(len(rank)), 0
+    for i, v in enumerate(a):
+        inv += i - f.sum(rank[v])                # earlier elements greater than v
+        f.add(rank[v], 1)
+    return inv
+
+def reservoir(stream, k):                        # uniform k-sample, one pass
+    res = []
+    for i, x in enumerate(stream):
+        if i &lt; k: res.append(x)
+        else:
+            j = random.randint(0, i)
+            if j &lt; k: res[j] = x
+    return res
+
+def lis(a):                                      # longest increasing subsequence, O(n log n)
+    tails = []
+    for x in a:
+        i = bisect.bisect_left(tails, x)
+        if i == len(tails): tails.append(x)
+        else: tails[i] = x
+    return len(tails)
+
+def quickselect(a, k):                           # k-th smallest, 0-indexed, average O(n)
+    p = random.choice(a)
+    lo = [x for x in a if x &lt; p]; eq = [x for x in a if x == p]
+    if k &lt; len(lo): return quickselect(lo, k)
+    if k &lt; len(lo) + len(eq): return p
+    return quickselect([x for x in a if x &gt; p], k - len(lo) - len(eq))
+
+print(count_inversions([3, 1, 2, 5, 4]), lis([10, 9, 2, 5, 3, 7, 101, 18]), quickselect([7, 1, 5, 3, 9], 2))</pre>
+<div class="note int"><b>How top firms grade coding</b><p>Candidates report that incomplete or partly correct solutions are usually not accepted, so practise producing a fully working, tested solution in 25 to 35 minutes. State complexity unprompted. Test edge cases aloud. Be ready for a follow-up that changes a constraint (streaming input, memory limit, concurrency).</p></div>

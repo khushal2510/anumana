@@ -1,0 +1,48 @@
+<!--meta {"title": "Project: build a limit order book", "summary": "An exchange matches orders by price-time priority: the best price first, and among equal prices the order that arrived earlier. A good book supports add, cancel and…", "level": "Best QD project", "kw": "order book matching engine price time priority limit order project"}-->
+<p>An exchange matches orders by <b>price-time priority</b>: the best price first, and among equal prices the order that arrived earlier. A good book supports add, cancel and match, each fast. This is a classic project and a classic interview question, so build it once properly.</p>
+<pre data-lang="python" data-run>from collections import deque
+from sortedcontainers import SortedDict   # pip install sortedcontainers
+
+class Book:
+    """Price-time priority limit order book. Prices are integers (ticks)."""
+    def __init__(self):
+        self.bids = SortedDict()           # price -&gt; deque of [id, qty]
+        self.asks = SortedDict()
+        self.index = {}                    # id -&gt; (side, price) for O(1) cancel lookup
+
+    def add(self, oid, side, price, qty):
+        fills = []
+        book, opp = (self.bids, self.asks) if side == "B" else (self.asks, self.bids)
+        crosses = (lambda p: p &lt;= price) if side == "B" else (lambda p: p &gt;= price)
+        while qty and opp:
+            best = opp.peekitem(0 if side == "B" else -1)[0]
+            if not crosses(best): break
+            q = opp[best]
+            while qty and q:
+                resting = q[0]
+                traded = min(qty, resting[1])
+                resting[1] -= traded; qty -= traded
+                fills.append((resting[0], oid, best, traded))
+                if resting[1] == 0:
+                    q.popleft(); self.index.pop(resting[0], None)
+            if not q: del opp[best]
+        if qty:                                # rest the remainder
+            book.setdefault(price, deque()).append([oid, qty])
+            self.index[oid] = (side, price)
+        return fills
+
+    def cancel(self, oid):
+        if oid not in self.index: return False
+        side, price = self.index.pop(oid)
+        book = self.bids if side == "B" else self.asks
+        q = book[price]
+        for i, o in enumerate(q):              # O(k) in queue length; see note below
+            if o[0] == oid: del q[i]; break
+        if not q: del book[price]
+        return True
+
+b = Book()
+b.add(1, "S", 101, 5); b.add(2, "S", 101, 5); b.add(3, "S", 102, 10)
+print(b.add(4, "B", 102, 12))   # fills order 1, order 2 at 101, then 2 lots of order 3 at 102</pre>
+<div class="note"><b>Extend it</b><p>Replace the cancel scan with a hash map to nodes of an intrusive linked list for O(1) cancels. Port it to C++ with a flat array of price levels. Add market orders, immediate-or-cancel, and a replay test that feeds recorded messages and checks the final book. Report nanoseconds per message in your README.</p></div>
+<p><a class="btn sm" href="#/sims/book">See an order book in the labs</a></p>

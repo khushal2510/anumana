@@ -1,0 +1,49 @@
+<!--meta {"title":"Sorting: how it works and when to use it","summary":"Bubble, insertion, selection, merge and quicksort side by side, plus the practical rule: sort first, then the problem often gets easy.","level":"Pattern","kw":"sorting merge sort quicksort insertion bubble selection stable partition quickselect comparison lower bound"}-->
+<h2>Why sorting is a pattern</h2>
+<p>Sorting costs \(O(n\log n)\) and makes many problems trivial: duplicates are adjacent, two pointers and binary search become possible, intervals can be swept in order, closest pairs are neighbours. When stuck, ask: <em>would this be easier if the data were sorted?</em></p>
+<h2>Watch the algorithms</h2>
+<step data-v="sort">Run each algorithm on the same data and compare the number of comparisons. Insertion sort is fast on nearly sorted input; merge sort is always \(n\log n\); quicksort's pivot choice drives its speed.</step>
+<div class="tblw"><table><tr><th>Algorithm</th><th>Best</th><th>Average</th><th>Worst</th><th>Space</th><th>Stable</th></tr>
+<tr><td>Bubble / insertion / selection</td><td>\(n\) (bubble/insertion, nearly sorted)</td><td>\(n^2\)</td><td>\(n^2\)</td><td>\(O(1)\)</td><td>bubble, insertion yes; selection no</td></tr>
+<tr><td>Merge sort</td><td>\(n\log n\)</td><td>\(n\log n\)</td><td>\(n\log n\)</td><td>\(O(n)\)</td><td>yes</td></tr>
+<tr><td>Quicksort</td><td>\(n\log n\)</td><td>\(n\log n\)</td><td>\(n^2\)</td><td>\(O(\log n)\)</td><td>no</td></tr>
+<tr><td>Heap sort</td><td>\(n\log n\)</td><td>\(n\log n\)</td><td>\(n\log n\)</td><td>\(O(1)\)</td><td>no</td></tr></table></div>
+<p>A <b>stable</b> sort keeps equal elements in their original order, which matters when sorting by one key after another. No comparison-based sort can beat \(\Omega(n\log n)\): there are \(n!\) orderings and each comparison halves the possibilities at best, so you need \(\log_2 n!\approx n\log n\) comparisons. Counting and radix sort escape this by not comparing, when keys are small integers.</p>
+<h2>Merge sort</h2>
+<pre data-lang="python" data-run>
+def merge_sort(a):
+    if len(a) <= 1: return a
+    m = len(a) // 2
+    L, R = merge_sort(a[:m]), merge_sort(a[m:])
+    out, i, j = [], 0, 0
+    while i < len(L) and j < len(R):
+        if L[i] <= R[j]: out.append(L[i]); i += 1     # <= keeps it stable
+        else:            out.append(R[j]); j += 1
+    return out + L[i:] + R[j:]
+print(merge_sort([5, 2, 9, 1, 5, 6]))
+</pre>
+<h2>Quicksort and quickselect</h2>
+<p>Partition around a pivot so smaller values are left and larger right, then recurse. A random pivot makes the \(n^2\) worst case vanishingly unlikely. <b>Quickselect</b> recurses into only the side containing the \(k\)-th element: \(O(n)\) on average, the tool for "\(k\)-th largest" and the median.</p>
+<pre data-lang="python" data-run>
+import random
+def quickselect(a, k):          # k-th smallest, 0-based
+    pivot = random.choice(a)
+    lo = [x for x in a if x < pivot]
+    eq = [x for x in a if x == pivot]
+    hi = [x for x in a if x > pivot]
+    if k < len(lo): return quickselect(lo, k)
+    if k < len(lo) + len(eq): return pivot
+    return quickselect(hi, k - len(lo) - len(eq))
+print(quickselect([7, 1, 5, 3, 9, 2], 2))   # 3
+</pre>
+<h2>Sorting with keys and custom order</h2>
+<pre data-lang="python" data-run>
+people = [("ann", 30), ("bob", 25), ("cy", 30)]
+print(sorted(people, key=lambda p: (-p[1], p[0])))      # age desc, then name
+nums = [3, 30, 34, 5, 9]
+from functools import cmp_to_key
+print("".join(sorted(map(str, nums), key=cmp_to_key(lambda a, b: -1 if a + b > b + a else 1))))  # largest number: 9534330
+</pre>
+<h2>Check yourself</h2>
+<details class="check"><summary>1. Which sort would you use for a nearly sorted array of 10⁶ items, in place?</summary><p>Insertion sort is \(O(n+\text{inversions})\), excellent when few elements are out of place; Timsort (Python's) exploits existing runs the same way.</p></details>
+<details class="check"><summary>2. You have 10⁹ numbers that do not fit in memory and want the median. Idea?</summary><p>External approach: histogram by value range in one pass, then refine only the bucket containing the middle; or sort chunks and merge. State the memory and pass trade-off.</p></details>

@@ -1,0 +1,24 @@
+<!--meta {"title": "CPU microarchitecture and memory", "summary": "A loop does 10 million unpredictable branches, 50% mispredicted at 15 cycles, on a 3 GHz CPU: \\(10^7\\times0.5\\times15=7.5\\times10^7\\) cycles \\(\\approx25\\) ms. Making it…", "level": "Tier one", "kw": "cache hierarchy l1 l2 l3 dram latency branch prediction pipeline simd prefetch tlb false sharing memory bandwidth perf out of order speculation hyperthreading"}-->
+<div class="tblw"><table>
+<tr><th>Operation</th><th>Rough latency</th><th>Notes</th></tr>
+<tr><td>One CPU cycle</td><td>~0.3 ns at 3 to 4 GHz</td><td>A simple add retires in one cycle</td></tr>
+<tr><td>L1 cache hit</td><td>~1 ns (3 to 5 cycles)</td><td>32 to 64 KB per core</td></tr>
+<tr><td>L2 cache hit</td><td>~3 to 5 ns</td><td>Hundreds of KB to a few MB per core</td></tr>
+<tr><td>L3 cache hit</td><td>~10 to 40 ns</td><td>Shared, tens of MB</td></tr>
+<tr><td>Main memory (DRAM)</td><td>~60 to 100 ns</td><td>Can be 2 times worse on a remote NUMA node</td></tr>
+<tr><td>Branch misprediction</td><td>~15 to 20 cycles (~5 ns)</td><td>Pipeline flush</td></tr>
+<tr><td>Atomic on a contended line</td><td>tens to hundreds of ns</td><td>Cache line ping-pong between cores</td></tr>
+<tr><td>System call</td><td>~100 ns to 1 µs</td><td>Depends on the call and mitigations</td></tr>
+<tr><td>Context switch</td><td>~1 to 5 µs</td><td>Plus cache and TLB warm-up cost</td></tr>
+<tr><td>Same-rack network hop</td><td>~1 to 10 µs</td><td>Switch and NIC dependent</td></tr>
+</table></div>
+<ul>
+<li><b>Out-of-order and speculative execution</b>: the CPU runs independent instructions in parallel and guesses branch directions. Dependent chains (pointer chasing) cannot be overlapped, so a linked list traversal pays full memory latency per node while an array scan is prefetched.</li>
+<li><b>Hardware prefetching</b> detects sequential and constant stride access. Random access defeats it.</li>
+<li><b>SIMD</b>: one instruction operates on 4 to 8 doubles or 8 to 16 floats. Auto-vectorisation needs simple loops without aliasing surprises.</li>
+<li><b>TLB reach</b>: with 4 KB pages, a few thousand entries cover only a few MB. Huge pages extend reach.</li>
+<li><b>Branch prediction</b>: sorted data makes a data-dependent branch predictable, unsorted data does not. This is the classic reason summing values above a threshold runs faster on sorted input.</li>
+<li><b>Cache lines</b> are 64 bytes. Touching one byte loads all 64. Keep a hot structure inside one or two lines.</li>
+</ul>
+<div class="note int"><b>Estimate</b><p>A loop does 10 million unpredictable branches, 50% mispredicted at 15 cycles, on a 3 GHz CPU: \(10^7\times0.5\times15=7.5\times10^7\) cycles \(\approx25\) ms. Making it branchless might cut that by a large factor. Showing this kind of back-of-envelope reasoning is exactly what interviewers want.</p></div>
+<p><a class="btn sm" href="#/sims/cache">Cache access pattern lab</a> <a class="btn sm" href="#/sims/ring">Lock-free ring buffer lab</a></p>

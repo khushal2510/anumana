@@ -1,0 +1,26 @@
+<!--meta {"title": "Machine learning on financial data", "summary": "Daily return predictability is tiny. An out of sample R² of 0.5% to 1% can be a very good model. If your backtest shows 30%, assume a bug or leakage until proven…", "level": "Most important", "kw": "non stationary purged cross validation embargo leakage low signal to noise labeling meta labeling feature importance financial ml"}-->
+<div class="note pit"><b>The central fact</b><p>Daily return predictability is tiny. An out of sample R² of 0.5% to 1% can be a very good model. If your backtest shows 30%, assume a bug or leakage until proven otherwise.</p></div>
+<ul>
+<li><b>Low signal to noise</b>: flexible models fit noise easily. Prefer strong regularisation, ensembles, simple models and many independent bets.</li>
+<li><b>Non-stationarity</b>: relationships drift. Use rolling retraining, check stability across years, and prefer features with an economic rationale.</li>
+<li><b>Leakage</b>: any use of future information. Forward looking labels (returns over the next 5 days) overlap, so neighbouring rows share information.</li>
+<li><b>Purged k-fold with embargo</b>: drop training samples whose label windows overlap the test fold, and leave a gap after it. Standard k-fold overstates skill.</li>
+<li><b>Labels</b>: raw returns are noisy. Alternatives include demeaned or cross sectionally ranked returns, volatility scaled returns, and triple-barrier labels.</li>
+<li><b>Evaluation</b>: report IC, rank IC, hit rate, turnover adjusted PnL and Sharpe by year, with costs. A single aggregate number hides failures.</li>
+<li><b>Feature importance</b>: permutation importance on held out data is more honest than built in tree importance.</li>
+<li><b>Ensembling and shrinkage</b>: averaging weakly correlated models is among the most reliable gains.</li>
+</ul>
+<pre data-lang="python" data-run>import numpy as np
+
+def purged_kfold(n, k, horizon, embargo):
+    """Yield (train_idx, test_idx). Labels at i use data through i+horizon."""
+    idx = np.arange(n); fold = np.array_split(idx, k)
+    for test in fold:
+        lo, hi = test[0], test[-1]
+        # remove training rows whose label window touches the test fold,
+        # and rows within `embargo` steps after it
+        bad = (idx + horizon &gt;= lo) &amp; (idx &lt;= hi + embargo)
+        yield idx[~bad], test
+
+for tr, te in purged_kfold(1000, 5, horizon=5, embargo=10):
+    print(f"test {te[0]:4d}-{te[-1]:4d}  train rows {len(tr)}")</pre>

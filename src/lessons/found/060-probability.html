@@ -1,0 +1,24 @@
+<!--meta {"title":"Probability from the ground up","summary":"Sample spaces, events, conditional probability, independence, Bayes' rule and expectation, with figures you can poke.","level":"Basics","kw":"probability sample space conditional independence bayes expectation linearity variance"}-->
+<h2>Sample spaces and events</h2>
+<p>An experiment has a <b>sample space</b> \(\Omega\) of possible outcomes; an <b>event</b> is a subset. When outcomes are equally likely, \(P(A)=|A|/|\Omega|\). The three axioms: probabilities are nonnegative, \(P(\Omega)=1\), and probabilities of disjoint events add. Everything else follows: \(P(A^c)=1-P(A)\), and \(P(A\cup B)=P(A)+P(B)-P(A\cap B)\).</p>
+<fig data-w="dice">Choose event A = "sum is 7" and see 6 of 36 cells light up. Then pick a condition B and watch the sample space shrink to the cells that satisfy B.</fig>
+<h2>Conditional probability</h2>
+<p>\(P(A\mid B)=\dfrac{P(A\cap B)}{P(B)}\): restrict attention to the world where \(B\) happened, then ask how much of it is also \(A\). Conditioning shrinks the sample space, as the figure shows. <b>Independence</b> means conditioning changes nothing: \(P(A\mid B)=P(A)\), equivalently \(P(A\cap B)=P(A)P(B)\). In the figure, "sum is even" is independent of "first die is 6"; "sum is 7" is not independent of "sum &gt; 7" (they exclude each other).</p>
+<div class="note pit"><b>Two children</b><p>"A family has two children; at least one is a boy. P(both boys)?" Outcomes BB, BG, GB, GG; the information leaves three, so \(1/3\). "The older is a boy" leaves BB, BG: \(1/2\). Be precise about <em>what you were told</em>.</p></div>
+<h2>Bayes' rule</h2>
+<p>\(P(H\mid E)=\dfrac{P(E\mid H)P(H)}{P(E)}\). The prior \(P(H)\) is updated by how much more likely the evidence is if \(H\) is true. The easiest way to apply it is with <b>natural frequencies</b>: imagine 1,000 people and count.</p>
+<fig data-w="bayesfreq">With 1% prevalence, 90% sensitivity and 5% false positives, only about 15% of positive tests are real. Raise the prevalence and the answer climbs. The base rate matters as much as the test.</fig>
+<div class="note int"><b>Trading analogue</b><p>A signal fires that is right 60% of the time on the days it fires. If only 2% of days have a true opportunity, most fires are false alarms. Always ask: what was the base rate?</p></div>
+<h2>Total probability and trees</h2>
+<p>If \(B_1,\dots,B_k\) partition the space: \(P(A)=\sum_iP(A\mid B_i)P(B_i)\). Draw a tree, multiply along branches, add across the branches you care about.</p>
+<h2>Random variables and expectation</h2>
+<p>A random variable assigns a number to each outcome. Its <b>expectation</b> is the probability-weighted average, \(E[X]=\sum x\,P(X=x)\). The most useful fact in interview probability is <b>linearity</b>: \(E[X+Y]=E[X]+E[Y]\) always, even if \(X\) and \(Y\) are dependent. Break a count into indicators and add.</p>
+<div class="note ex"><b>Worked example: the hat check</b><p>\(n\) people pick random hats. Let \(X_i=1\) if person \(i\) gets their own. \(E[X_i]=1/n\), so the expected number of matches is \(n\cdot\tfrac1n=1\) for every \(n\), though the indicators are dependent.</p></div>
+<p><b>Variance</b> measures spread: \(\mathrm{Var}(X)=E[X^2]-E[X]^2\). For independent variables variances add; \(\mathrm{Var}(aX)=a^2\mathrm{Var}(X)\). The standard deviation \(\sigma=\sqrt{\mathrm{Var}}\) is in the same units as \(X\).</p>
+<h2>A first game</h2>
+<p>You roll a die and are paid its face in dollars. Fair price? \(E=3.5\). You may re-roll once, keeping the second result. Optimal rule: re-roll on 1, 2, 3 (below 3.5). Value: \(\tfrac12\cdot4+\tfrac12\cdot3.5=3.75\). This "stopping with a known future value" structure underlies option exercise.</p>
+<h2>Check yourself</h2>
+<details class="check"><summary>1. Two fair dice: P(sum = 8 | at least one die shows 3)?</summary><p>Outcomes with a 3: 11. Sum 8 among them: (3,5),(5,3): 2. So \(2/11\).</p></details>
+<details class="check"><summary>2. Expected rolls of a die to see the first 6?</summary><p>Geometric, \(1/p=6\).</p></details>
+<details class="check"><summary>3. A test is 99% accurate both ways and 0.1% have the condition. P(has it | positive)?</summary><p>Per 100,000: 100 sick, 99 true positives; 99,900 healthy, 999 false positives. \(99/(99+999)\approx9\%\).</p></details>
+<p>Next: <a href="#/found/statistics">statistics</a>, where we learn from data.</p>

@@ -1,0 +1,19 @@
+<!--meta {"title": "Low latency networking, kernel bypass, FPGAs and clocks", "summary": "The straight-line distance from Chicago to the New Jersey exchange area is roughly 1,150 km. Fibre at 5 µs per km (and real routes are longer than straight lines) takes…", "level": "Tier one", "kw": "kernel bypass dpdk onload nic timestamp interrupt coalescing busy poll isolcpus pinning huge pages numa c states ptp fpga microwave fibre cross connect cut through"}-->
+<div class="two"><div>
+<h3>Software stack tuning</h3>
+<ul>
+<li><b>Kernel bypass</b>: the application reads packets straight from NIC queues in user space (DPDK, vendor stacks such as Onload or ef_vi). No syscall, no interrupt, no kernel copy.</li>
+<li><b>Busy polling</b> on dedicated cores. Pin threads (<code>sched_setaffinity</code>), isolate cores from the scheduler (<code>isolcpus</code>, <code>nohz_full</code>), steer interrupts elsewhere.</li>
+<li><b>Power and frequency</b>: disable deep C-states and frequency scaling, or wake-up jitter ruins the tail.</li>
+<li><b>Memory</b>: huge pages, <code>mlock</code> and pre-faulting, NUMA-local allocation, no swap.</li>
+<li><b>Disable what adds jitter</b>: hyper-threading siblings on the hot core, timer ticks, unnecessary daemons, kernel debugging.</li>
+</ul></div><div>
+<h3>Hardware and physics</h3>
+<ul>
+<li><b>FPGAs</b>: logic in hardware parses packets and can emit an order within hundreds of nanoseconds, with very low jitter. The cost is development difficulty and inflexibility, so FPGAs often handle the simplest, fastest decisions while software handles complex ones.</li>
+<li><b>Cut-through switching</b> forwards a packet before it has fully arrived. Store-and-forward waits for the whole frame.</li>
+<li><b>Propagation</b>: light in optical fibre travels about 5 microseconds per kilometre, in air about 3.3. Straight-line microwave links beat fibre between distant sites, which is why firms build them between Chicago and New Jersey area data centres, a saving of a few milliseconds.</li>
+<li><b>Clocks</b>: PTP with hardware timestamping synchronises servers to sub-microsecond accuracy. Needed for measuring one-way latency and regulatory timestamping.</li>
+<li><b>Serialisation delay</b>: a 64 byte frame at 10 Gbit/s takes about 51 ns to clock onto the wire. Frame size and link speed matter at this scale.</li>
+</ul></div></div>
+<div class="note"><b>Quick calculation</b><p>The straight-line distance from Chicago to the New Jersey exchange area is roughly 1,150 km. Fibre at 5 µs per km (and real routes are longer than straight lines) takes at least about 5.8 ms one way. Air at 3.3 µs per km takes about 3.8 ms. Roughly 2 milliseconds of advantage is enormous in this business.</p></div>

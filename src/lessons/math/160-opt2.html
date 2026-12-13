@@ -1,0 +1,24 @@
+<!--meta {"title": "Convex optimisation and constrained problems", "summary": "Minimise \\(x^2\\) subject to \\(x\\ge1\\), i.e. \\(g=1-x\\le0\\). Stationarity: \\(2x-\\lambda=0\\). Complementary slackness: \\(\\lambda(1-x)=0\\). If \\(\\lambda=0\\) then \\(x=0\\),…", "level": "Tier one", "kw": "kkt lagrange duality quadratic programming lasso soft threshold convex portfolio constraints projected gradient lp"}-->
+<ul>
+<li><b>Convex problem</b>: convex objective and convex feasible set. Every local minimum is global, and good solvers exist.</li>
+<li><b>KKT conditions</b> for \(\min f(x)\) s.t. \(g_i(x)\le0\), \(h_j(x)=0\): stationarity \(\nabla f+\sum\lambda_i\nabla g_i+\sum\nu_j\nabla h_j=0\), primal feasibility, dual feasibility \(\lambda_i\ge0\), and complementary slackness \(\lambda_ig_i=0\). A constraint that is not tight has zero multiplier.</li>
+<li><b>Dual interpretation</b>: a multiplier is the price of relaxing its constraint. In a portfolio problem it is the cost, in variance, of a position limit.</li>
+<li><b>Quadratic programme</b> \(\min\tfrac12x^\top Qx+c^\top x\) s.t. linear constraints. This is mean-variance optimisation with a budget, long-only and turnover limits.</li>
+<li><b>Lasso with orthonormal design</b>: the solution is soft thresholding \(\hat\beta_j=\mathrm{sign}(b_j)\,(|b_j|-\lambda)_+\) of the OLS coefficients \(b_j\). Ridge instead gives \(b_j/(1+\lambda)\). That is why lasso zeros coefficients and ridge only shrinks them.</li>
+<li><b>Projected gradient</b>: take a gradient step, then project back onto the feasible set. Projection onto the simplex gives long-only fully invested weights.</li>
+</ul>
+<div class="note ex"><b>Worked example: KKT with one inequality</b><p>Minimise \(x^2\) subject to \(x\ge1\), i.e. \(g=1-x\le0\). Stationarity: \(2x-\lambda=0\). Complementary slackness: \(\lambda(1-x)=0\). If \(\lambda=0\) then \(x=0\), infeasible. So the constraint is tight, \(x=1\), \(\lambda=2>0\). The multiplier 2 says tightening the bound from 1 to \(1+\delta\) raises the minimum by about \(2\delta\).</p></div>
+<pre data-lang="python" data-run>import numpy as np
+def project_simplex(v):
+    """Euclidean projection onto {w &gt;= 0, sum w = 1} in O(n log n)."""
+    u = np.sort(v)[::-1]; css = np.cumsum(u)
+    rho = np.nonzero(u * np.arange(1, len(v) + 1) &gt; (css - 1))[0][-1]
+    theta = (css[rho] - 1) / (rho + 1)
+    return np.maximum(v - theta, 0)
+
+# long-only minimum variance by projected gradient
+S = np.array([[.04, .006, .002], [.006, .09, .018], [.002, .018, .16]])
+w = np.ones(3) / 3
+for _ in range(2000):
+    w = project_simplex(w - 2.0 * (2 * S @ w))      # step size 2 is stable here
+print(w.round(3), w @ S @ w)</pre>

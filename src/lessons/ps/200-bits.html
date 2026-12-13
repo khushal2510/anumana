@@ -1,0 +1,31 @@
+<!--meta {"title":"Pattern: bit manipulation","summary":"Binary representation, the operators, the lowest-set-bit tricks, XOR identities, and masks. Common in low-latency interviews.","level":"Pattern","kw":"bit manipulation xor and or shift mask popcount power of two single number two complement kernighan"}-->
+<h2>Why it matters for quant developers</h2>
+<p>Bit tricks give \(O(1)\) set membership for small universes (a bitmask of which instruments are active), compact flags in packed messages, hash functions, and fast arithmetic. Interviewers also use them to check that you understand how integers are stored.</p>
+<h2>Operators and identities</h2>
+<div class="tblw"><table><tr><th>Operation</th><th>Meaning</th><th>Use</th></tr>
+<tr><td><code>x &amp; y</code></td><td>1 where both are 1</td><td>mask out bits, test a bit</td></tr><tr><td><code>x | y</code></td><td>1 where either is 1</td><td>set bits</td></tr><tr><td><code>x ^ y</code></td><td>1 where they differ</td><td>toggle, find the odd one out</td></tr>
+<tr><td><code>~x</code></td><td>flip all bits</td><td>\(-x-1\) in two's complement</td></tr><tr><td><code>x &lt;&lt; k</code>, <code>x &gt;&gt; k</code></td><td>shift</td><td>multiply or divide by \(2^k\)</td></tr></table></div>
+<p>XOR laws: \(x\oplus x=0\), \(x\oplus0=x\), commutative and associative. XOR-ing a list in which every value appears twice except one leaves the unique value.</p>
+<pre data-lang="python" data-run>
+def single_number(a):
+    r = 0
+    for x in a: r ^= x          # pairs cancel
+    return r
+print(single_number([4, 1, 2, 1, 2]))   # 4
+
+x = 0b101100
+print((x >> 3) & 1)             # test bit 3
+print(x | (1 << 0), x & ~(1 << 2), x ^ (1 << 5))   # set, clear, toggle
+print(x & -x)                   # isolate the lowest set bit (two's complement)
+print(x > 0 and (x & (x - 1)) == 0)   # power of two?
+</pre>
+<h2>n &amp; (n − 1): clear the lowest set bit</h2>
+<p>Subtracting 1 flips the lowest 1 to 0 and the zeros below it to 1s; AND-ing with the original clears exactly that bit. Looping until zero counts the set bits in one iteration per 1 (Kernighan's popcount), and \(n\,\&\,(n-1)=0\) tests for a power of two.</p>
+<step data-v="bitkern">Use 255 (eight 1 bits, eight iterations) and 1024 (one iteration, power of two). The orange bit is the one being cleared.</step>
+<h2>Two singles: split by a distinguishing bit</h2>
+<p>If two numbers appear once and the rest twice, XOR everything to get \(a\oplus b\). Take any set bit of it (e.g. <code>x &amp; -x</code>): it differs between \(a\) and \(b\). Partition the array by that bit and XOR each group separately.</p>
+<h2>Counting bits for 0..n and subsets</h2>
+<p>\(\text{bits}[i]=\text{bits}[i\gg1]+(i\&1)\) fills the table in \(O(n)\). To enumerate all subsets of a set of \(n\) items, loop <code>mask</code> from 0 to \(2^n-1\) and test <code>(mask &gt;&gt; i) &amp; 1</code>. Bitmask DP uses the mask as the DP state for \(n\lesssim 20\), as in the travelling salesman problem.</p>
+<div class="note pit"><b>Language traps</b><ul><li>JavaScript bitwise operators convert to 32-bit signed integers: <code>1 &lt;&lt; 31</code> is negative and values above \(2^{32}\) wrap. Use <code>BigInt</code> for more.</li><li>In C++, shifting a signed integer into the sign bit, or by at least its width, is undefined behaviour; right-shifting negative values is implementation-defined before C++20. Use unsigned types for bit work.</li><li>Python integers are unbounded, so <code>~x</code> is \(-x-1\) and masks need an explicit width (<code>&amp; 0xFFFFFFFF</code>) to mimic 32-bit behaviour.</li></ul></div>
+<h2>Practise</h2>
+<p><a href="#/lab/single-number">Single number</a> · <a href="#/lab/count-bits">Counting bits</a> · <a href="#/lab/two-singles">Two single numbers</a></p>

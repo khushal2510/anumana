@@ -1,0 +1,30 @@
+<!--meta {"title":"Statistics: distributions, estimation and inference","summary":"The law of large numbers, the CLT, confidence intervals, hypothesis tests, correlation and regression, each with a live figure.","level":"Basics","kw":"statistics lln clt confidence interval hypothesis test p-value regression correlation standard error normal"}-->
+<h2>Distributions you must know</h2>
+<table><tr><th>Name</th><th>Models</th><th>Mean</th><th>Variance</th></tr>
+<tr><td>Bernoulli(\(p\))</td><td>One yes/no trial</td><td>\(p\)</td><td>\(p(1-p)\)</td></tr>
+<tr><td>Binomial(\(n,p\))</td><td>Successes in \(n\) trials</td><td>\(np\)</td><td>\(np(1-p)\)</td></tr>
+<tr><td>Geometric(\(p\))</td><td>Trials until first success</td><td>\(1/p\)</td><td>\((1-p)/p^2\)</td></tr>
+<tr><td>Poisson(\(\lambda\))</td><td>Counts of rare events</td><td>\(\lambda\)</td><td>\(\lambda\)</td></tr>
+<tr><td>Uniform(\(a,b\))</td><td>Equally likely on an interval</td><td>\((a+b)/2\)</td><td>\((b-a)^2/12\)</td></tr>
+<tr><td>Exponential(\(\lambda\))</td><td>Waiting time</td><td>\(1/\lambda\)</td><td>\(1/\lambda^2\)</td></tr>
+<tr><td>Normal(\(\mu,\sigma^2\))</td><td>Sums and averages</td><td>\(\mu\)</td><td>\(\sigma^2\)</td></tr></table>
+<h2>The law of large numbers</h2>
+<p>The average of many independent draws converges to the true mean, and the typical error shrinks like \(\sigma/\sqrt n\). That \(\sqrt n\) is why you need four times the data for half the noise.</p>
+<fig data-w="lln">Run the coin and die. Then choose Cauchy: it has no mean, and its running average never settles. Heavy tails break the law.</fig>
+<h2>The central limit theorem</h2>
+<p>Whatever the shape of one draw (with finite variance), the standardised average of \(n\) draws is approximately normal for large \(n\). The mean is \(\mu\) and the standard deviation \(\sigma/\sqrt n\), called the <b>standard error</b>.</p>
+<fig data-w="clt">Start with n = 1 on the skewed exponential to see its shape, then raise n. The histogram of means converges to the bell. With the heavy-tailed Pareto, much larger n is needed.</fig>
+<div class="note pit"><b>Where the CLT misleads</b><p>Financial returns have fat tails and volatility clustering. The CLT gives you a good normal for the <em>average</em>, but extreme moves are far more common than a normal predicts. Never size risk from normality alone.</p></div>
+<h2>Confidence intervals</h2>
+<p>Estimate a mean by \(\bar x\) and give a range \(\bar x\pm z\,\dfrac s{\sqrt n}\) (\(z=1.96\) for 95%). The meaning is subtle: <em>the procedure</em> catches the true value 95% of the time across repeated experiments. A given interval either contains it or not.</p>
+<fig data-w="ci">Run 100 experiments. About five intervals (red) miss the true mean of 10. Raise the confidence to 99% and the intervals widen but fewer miss.</fig>
+<h2>Hypothesis testing</h2>
+<p>Pick a null hypothesis (no effect). Compute a statistic and ask how surprising it would be if the null were true: that is the <b>p-value</b>. A small p-value says the data are unlikely under the null; it is <em>not</em> the probability the null is true. Testing many strategies and keeping the best guarantees spurious winners: with 20 independent tests at 5%, the chance of at least one false positive is \(1-0.95^{20}\approx64\%\). Correct with Bonferroni (use \(\alpha/m\)) or control the false discovery rate.</p>
+<div class="note int"><b>Rule of thumb for a Sharpe ratio</b><p>If daily returns have mean \(\mu\) and standard deviation \(\sigma\), the t-statistic after \(n\) days is \(\dfrac{\mu}{\sigma}\sqrt n\). A strategy with annual Sharpe 1 needs about 4 years to reach \(t=2\). Backtest Sharpe ratios of 3 from 6 months of data deserve suspicion.</p></div>
+<h2>Correlation and regression</h2>
+<p>Correlation \(\rho=\dfrac{\mathrm{Cov}(X,Y)}{\sigma_X\sigma_Y}\in[-1,1]\) measures <em>linear</em> association. Zero correlation does not imply independence. Regression fits \(y=\alpha+\beta x\); the slope is \(\beta=\rho\,\sigma_y/\sigma_x\), and \(R^2=\rho^2\) is the fraction of variance explained.</p>
+<fig data-w="corr">Choose the quadratic shape: y is completely determined by x, yet the correlation is about zero. Always plot your data.</fig>
+<h2>Check yourself</h2>
+<details class="check"><summary>1. 100 coin flips give 60 heads. Is the coin biased?</summary><p>Standard error \(\sqrt{0.25/100}=0.05\); the observed 0.6 is 2 standard errors from 0.5, p ≈ 0.045 two-sided. Borderline evidence, not proof.</p></details>
+<details class="check"><summary>2. You average 25 returns with sample std 2%. 95% interval half-width?</summary><p>\(1.96\times0.02/5\approx0.78\%\) (use t for small samples).</p></details>
+<details class="check"><summary>3. Is the standard deviation of the mean larger or smaller than that of one observation?</summary><p>Smaller by \(\sqrt n\).</p></details>

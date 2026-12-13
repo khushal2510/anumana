@@ -1,0 +1,15 @@
+<!--meta {"title": "Market making", "summary": "A market maker quotes both a bid and an ask and earns the spread. The risks are inventory (you end up long or short while the price moves) and adverse selection (the…", "level": "Heavily tested", "kw": "market maker spread adverse selection glosten milgrom avellaneda stoikov inventory quote"}-->
+<p>A market maker quotes both a bid and an ask and earns the spread. The risks are <b>inventory</b> (you end up long or short while the price moves) and <b>adverse selection</b> (the people who hit your quote know more than you).</p>
+<h3>Adverse selection: the Glosten-Milgrom idea</h3>
+<p>Suppose the true value is \(V_H\) or \(V_L\) with equal probability. A fraction \(\mu\) of traders are informed and trade in the right direction. Others buy or sell at random. After a buy, the market maker updates upward, so the fair ask is \(E[V\mid\text{buy}]\), and the spread equals \(\mu(V_H-V_L)\).</p>
+<div class="note ex"><b>Worked example</b><p>\(V_H=101\), \(V_L=99\), \(\mu=0.2\). \(P(\text{buy}\mid H)=0.2+0.8/2=0.6\), \(P(\text{buy}\mid L)=0.4\). So \(E[V\mid\text{buy}]=0.6\cdot101+0.4\cdot99=100.2\). Ask 100.2, bid 99.8, spread 0.4 \(=\mu(V_H-V_L)\). More informed flow means a wider spread.</p></div>
+<h3>Inventory: the Avellaneda-Stoikov model</h3>
+<p>With mid \(s\), inventory \(q\), risk aversion \(\gamma\), volatility \(\sigma\) and time left \(T-t\), the maker centres quotes on a <b>reservation price</b> \(r=s-q\gamma\sigma^2(T-t)\). Long inventory lowers \(r\), so both quotes shift down to encourage selling. The optimal total spread is \(\gamma\sigma^2(T-t)+\frac2\gamma\ln\!\big(1+\frac\gamma k\big)\), where \(k\) describes how fast fill probability falls with distance from mid.</p>
+<h3>Interview framing</h3>
+<ul>
+<li>You are asked to make a market in a quantity (dice sum, the number of letters in a book, the temperature). Give a two sided quote, then react to the counterparty's trade.</li>
+<li>Quote width should reflect your uncertainty and the chance they know more than you.</li>
+<li>After they trade against you, update. A hit on your bid is evidence the true value is lower.</li>
+<li>Stay calm if you lose a round. They care about reasoning and adaptation.</li>
+</ul>
+<p><a class="btn sm" href="#/sims/mm">Play the market making game</a></p>

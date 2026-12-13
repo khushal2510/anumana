@@ -1,0 +1,24 @@
+<!--meta {"title":"Debugging, edge cases and testing under pressure","summary":"A checklist of edge cases, a way to trace code by hand, and what to do when your solution fails a test in an interview.","level":"Method","kw":"debugging edge cases testing off by one trace stuck interview checklist"}-->
+<h2>The edge-case checklist</h2>
+<p>Run through this list <em>before</em> declaring you are done. Most interview bugs live here.</p>
+<div class="chk">
+<label><input type="checkbox" data-k="edge-empty"> Empty input, single element, two elements</label>
+<label><input type="checkbox" data-k="edge-dup"> All elements equal; duplicates adjacent; duplicates far apart</label>
+<label><input type="checkbox" data-k="edge-neg"> Negative numbers, zero, very large values (overflow)</label>
+<label><input type="checkbox" data-k="edge-sorted"> Already sorted, reverse sorted</label>
+<label><input type="checkbox" data-k="edge-bounds"> First and last index; off-by-one on every loop bound</label>
+<label><input type="checkbox" data-k="edge-none"> No answer exists: what do you return?</label>
+<label><input type="checkbox" data-k="edge-mutate"> Did you mutate the input, or alias it by accident?</label>
+<label><input type="checkbox" data-k="edge-type"> Integer versus float division; string versus number</label>
+</div>
+<p>Ticks are saved in your browser, so you can use this as a checklist while working through the code lab.</p>
+<h2>Trace by hand with a table</h2>
+<p>Pick the smallest input that exercises the logic and write columns for each variable. Update them line by line, saying aloud what each line does. You will usually spot the bug before the end. The step-through visualisers in this track do this for you on standard algorithms; use them to learn what a correct trace looks like.</p>
+<h2>The off-by-one family</h2>
+<ul><li><b>Half-open ranges</b> \([lo, hi)\) compose cleanly: length is \(hi-lo\) and adjacent ranges share no element. Use them as your default.</li><li>Fence-post: \(n\) items have \(n-1\) gaps.</li><li>In binary search choose one template and keep it (see <a href="#/ps/binary-search">binary search</a>).</li><li>For <code>range(n-1)</code> versus <code>range(n)</code>, ask: does the loop body touch index \(i+1\)?</li></ul>
+<h2>When your code fails</h2>
+<ol><li>Do not panic and do not rewrite. Say "let me trace a failing case".</li><li>Reduce to the smallest failing input.</li><li>Print the state at the point where it first diverges from what you expect.</li><li>Fix the cause, not the symptom (no special-casing the failing test).</li><li>Re-run all your earlier examples to confirm nothing else broke.</li></ol>
+<h2>When you are stuck</h2>
+<div class="note int"><ul><li>Solve a smaller version (fewer elements, one dimension, sorted).</li><li>State the brute force and look for what it repeats.</li><li>Ask: could sorting, a hash map, or a heap remove the bottleneck?</li><li>Say what you have tried. Interviewers give hints to candidates who communicate, and almost never to silent ones.</li></ul></div>
+<h2>Time management in a 45-minute round</h2>
+<table><tr><th>Minutes</th><th>Activity</th></tr><tr><td>0 to 5</td><td>Clarify and example</td></tr><tr><td>5 to 12</td><td>Brute force, optimise, agree on the approach</td></tr><tr><td>12 to 30</td><td>Code, narrating</td></tr><tr><td>30 to 40</td><td>Trace, test edge cases, fix</td></tr><tr><td>40 to 45</td><td>Complexity, follow-ups, questions</td></tr></table>
