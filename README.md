@@ -29,7 +29,9 @@
 - **Responsive and accessible**: works on phones, keyboard navigable, and respects the system "reduce motion" setting.
 - **Static and fast.** Plain HTML, CSS and JavaScript with KaTeX vendored, deployable on GitHub Pages with the included workflow.
 
-
+Keyboard: `Ctrl/Cmd+K` or `/` search, `[` and `]` previous/next lesson, `t` theme.
+- Firm interview details are compiled from public candidate reports and firm career pages and are hedged accordingly. Formats change; verify with each firm.
+  
 ## Licence
 
 Content and code are provided as-is for personal study. Not affiliated with any firm.
